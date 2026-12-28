@@ -20,7 +20,7 @@ use nsh_ui::{
     },
     theme::{
         default_theme_json, registry, resolve_color_in, resolve_number_in,
-        semantic::{BORDER, INPUT, PRIMARY, RADIUS_MD, RADIUS_XS},
+        semantic::{BORDER, INPUT, PRIMARY, RADIUS_MD, RADIUS_SM, RADIUS_XS},
         sets_number_in, token_table,
     },
 };
@@ -626,17 +626,29 @@ fn derived_defaults_follow_their_sources() {
     assert_eq!(rgba(outline.dark), rgba(input.dark));
 }
 
-/// `radius-xs` is `max(radius − 8, 0)`: 2 by default, never below 0, and
-/// written into the theme file with CSS's `max()`.
+/// The radii under `radius` never go below 0, which a class or CSS would
+/// refuse, and are written into the theme file with CSS's `max()`.
 #[test]
-fn radius_xs_never_goes_below_zero() {
+fn the_smaller_radii_never_go_below_zero() {
     let mut app = default_tokens();
-    assert_eq!(resolve_number_in(&app, &[], true, RADIUS_XS), 2.0);
-    app.set_number("radius", 4.0);
-    assert_eq!(resolve_number_in(&app, &[], true, RADIUS_XS), 0.0);
-    app.set_number("radius", 20.0);
-    assert_eq!(resolve_number_in(&app, &[], true, RADIUS_XS), 12.0);
-    assert!(default_theme_json().contains(r#""radius-xs": "calc(max(var(--radius) - 8px, 0px))""#));
+    for (radius, xs, sm, md) in [
+        (None, 2.0, 6.0, 8.0),
+        (Some(0.0), 0.0, 0.0, 0.0),
+        (Some(3.0), 0.0, 0.0, 1.0),
+        (Some(20.0), 12.0, 16.0, 18.0),
+    ] {
+        if let Some(radius) = radius {
+            app.set_number("radius", radius);
+        }
+        assert_eq!(resolve_number_in(&app, &[], true, RADIUS_XS), xs);
+        assert_eq!(resolve_number_in(&app, &[], true, RADIUS_SM), sm);
+        assert_eq!(resolve_number_in(&app, &[], true, RADIUS_MD), md);
+    }
+    let file = default_theme_json();
+    for (name, less) in [("xs", 8), ("sm", 4), ("md", 2)] {
+        let line = format!(r#""radius-{name}": "calc(max(var(--radius) - {less}px, 0px))""#);
+        assert!(file.contains(&line), "{line}");
+    }
 }
 
 #[test]
@@ -644,10 +656,7 @@ fn the_app_overrides_defaults_and_seeds() {
     let mut app = default_tokens();
     app.set_number("radius", 0.0);
     app.set_number("control-height", 28.0);
-    assert_eq!(
-        resolve_number_in(&app, &[], true, BUTTON_RADIUS),
-        -2.0_f32.max(-2.0)
-    );
+    assert_eq!(resolve_number_in(&app, &[], true, BUTTON_RADIUS), 0.0);
     assert_eq!(resolve_number_in(&app, &[], true, BUTTON_HEIGHT_MD), 28.0);
     app.set_number("button-radius", 4.0);
     assert_eq!(resolve_number_in(&app, &[], true, BUTTON_RADIUS), 4.0);

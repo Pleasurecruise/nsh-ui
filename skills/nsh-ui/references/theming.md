@@ -44,8 +44,8 @@ Tailwind 4's `--line-height` (`text-sm--line-height`).
   `accent`, each with its `-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1..5`, `sidebar-*`), and
   this library's additions: `destructive-foreground`, `success` / `warning` / `info` with their `-foreground`,
   `overlay` (behind a modal) and `shadow` (the color of drop shadows).
-- **Radii**: `radius-xs` = max(radius − 8, 0), `radius-sm` = radius − 4, `radius-md` = radius − 2, `radius-lg` =
-  radius, `radius-xl` = radius + 4 (`radius-xs` is Tailwind's `rounded-xs`, for the smallest parts).
+- **Radii**: `radius-xs` = max(radius − 8, 0), `radius-sm` = max(radius − 4, 0), `radius-md` = max(radius − 2, 0),
+  `radius-lg` = radius, `radius-xl` = radius + 4 (`radius-xs` is Tailwind's `rounded-xs`, for the smallest parts).
 - **Control heights**: `control-height-xs/sm/md/lg` = control-height − 8 / − 4 / ± 0 / + 4 (24 / 28 / 32 / 36);
   `control-height-touch-xs/sm/md/lg` = control-height-touch − 8 / − 4 / ± 0 / + 8 (32 / 36 / 40 / 48).
   `touch-target` (44) is the smallest target on a touch screen: a smaller control gets a hit slop, not a larger look.
