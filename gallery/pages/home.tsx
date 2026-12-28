@@ -12,7 +12,7 @@ import { navigate } from "../router";
 import { Logo, STAGE } from "../ui/brand";
 import { Code } from "../ui/code";
 import { HeroDemo } from "../ui/hero-demo";
-import { Check, Copy, Glyph } from "../ui/icons";
+import { Check, Copy, SiteGlyph } from "../ui/icons";
 import { INVITE_FILE, INVITE_SOURCE, InviteCard } from "../ui/sample";
 import { pageScroll } from "../ui/screen";
 import { DISPLAY, gutter, NSH_SITE, REPOSITORY, site, siteWidth } from "../ui/site";
@@ -84,7 +84,7 @@ function InstallCommand() {
         accessibilityLabel={copied() ? "Copied" : "Copy the command"}
         onPress={copy}
       >
-        <Glyph icon={copied() ? Check : Copy} size={14} class={ink(copied() ? s().citrus : s().muted)} />
+        <SiteGlyph icon={copied() ? Check : Copy} size={14} class={ink(copied() ? s().citrus : s().muted)} />
       </View>
     </View>
   );

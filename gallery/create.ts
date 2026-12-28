@@ -1,6 +1,6 @@
 // A look, put together from independent choices: a style (shape, size, how a
 // control is drawn), a base (the grays and the surfaces), an accent, the
-// charts' color, a radius, a font, and how buttons, fields, menus and
+// charts' color, a radius, a font, and how buttons, fields, menus, icons and
 // shadows are drawn. `compose` turns the choices into a theme file. Every
 // choice's first option, `default`, leaves the matter to the style.
 //
@@ -329,6 +329,14 @@ const menus: Recipe[] = [
   },
 ];
 
+/** Icons' lines, in units of the 24-unit box they are drawn in; Lucide's own are 2. */
+const icons: Recipe[] = [
+  DEFAULT,
+  ...([["thin", "Thin", 1.5], ["regular", "Regular", 2], ["bold", "Bold", 2.5]] as const).map(
+    ([id, label, width]): Recipe => ({ id, label, vars: { theme: { "icon-stroke-width": String(width) } } }),
+  ),
+];
+
 // ---------------------------------------------------------------- choices
 
 const own: Option = { id: "default", label: "Default" };
@@ -345,6 +353,7 @@ export const axes = {
   field: { label: "Fields", options: fields as Option[] },
   depth: { label: "Depth", options: depths as Option[] },
   menu: { label: "Menu highlight", options: menus as Option[] },
+  icon: { label: "Icon weight", options: icons as Option[] },
 };
 
 export type Axis = keyof typeof axes;
@@ -362,6 +371,7 @@ const plain: Choices = {
   field: "default",
   depth: "default",
   menu: "default",
+  icon: "default",
 };
 
 /** The ready-made looks: each a style, a base and an accent made for one another. */
@@ -415,6 +425,7 @@ export function compose(c: Choices): CssVars {
     find(fields, c.field)?.vars,
     find(depths, c.depth)?.vars,
     find(menus, c.menu)?.vars,
+    find(icons, c.icon)?.vars,
     find(fonts, c.font)?.vars,
   ]);
 }
@@ -431,7 +442,7 @@ const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 /** What a code holds, lowest bits first, with the bits each has. A code is one number written in base 62, so what
  * is at its default in the high bits costs no letters: the choices made most often come first. The order and the
- * widths are fixed; a new choice goes at the end, its default option first. 43 of a number's 53 safe bits are used. */
+ * widths are fixed; a new choice goes at the end, its default option first. 46 of a number's 53 safe bits are used. */
 const fieldsOfCode: [Axis | "density", number][] = [
   ["style", 5],
   ["accent", 6],
@@ -444,6 +455,7 @@ const fieldsOfCode: [Axis | "density", number][] = [
   ["depth", 3],
   ["menu", 2],
   ["density", 2],
+  ["icon", 3],
 ];
 
 const optionsOf = (name: Axis | "density"): { id: string }[] => (name === "density" ? densities : axes[name].options);

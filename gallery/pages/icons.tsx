@@ -2,7 +2,7 @@
 // components use them, and how an app adds its own.
 
 import { Text, View } from "nsh";
-import { Badge, Button, Icon, type IconName, type Size } from "nsh-ui";
+import { Badge, Button, Icon, type IconName, type Size, ThemeScope } from "nsh-ui";
 import { Demo, Demos, Page, Section } from "../ui/layout";
 import { columnWidth, contentWidth } from "../ui/screen";
 
@@ -82,6 +82,21 @@ export function IconsPage() {
                   <Icon name={ic.name} size={size} />
                 ))}
               </View>
+            </View>
+          ))}
+        </View>
+      </Section>
+
+      <Section title="Weight" description="icon-stroke-width is how wide the lines are, in units of the 24-unit box an icon is drawn in: 2 as Lucide draws them, 1.5 light, 2.5 heavy. A theme sets it once, and an app hands it to its own icons' strokeWidth.">
+        <View class="rounded-xl border border-border">
+          {[1.5, 2, 2.5].map((width, i) => (
+            <View class={`min-h-14 flex-row items-center gap-6 px-5 ${i > 0 ? "border-t border-border" : ""}`}>
+              <Text class="w-8 font-mono text-xs text-muted-foreground">{width}</Text>
+              <ThemeScope tokens={{ "icon-stroke-width": width }} class="flex-1 flex-row flex-wrap items-center gap-x-4 gap-y-3 py-3">
+                {icons.map((ic) => (
+                  <Icon name={ic.name} />
+                ))}
+              </ThemeScope>
             </View>
           ))}
         </View>

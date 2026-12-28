@@ -21,7 +21,7 @@ import {
 } from "../preview";
 import { route } from "../router";
 import { scheme } from "../theme";
-import { Glyph } from "./icons";
+import { SiteGlyph } from "./icons";
 import { headerHeight, pagePadding, pageTop, SWITCH_RISE } from "./screen";
 import { phoneGround } from "./phone-app";
 import { DISPLAY, site } from "./site";
@@ -252,8 +252,8 @@ export function StatusBar() {
     >
       <Text style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 16, fontWeight: "600", letterSpacing: -0.2 }}>9:41</Text>
       <View class="flex-row items-center gap-1.5">
-        <Glyph icon={SIGNAL} size={17} class={ink(site().ink)} />
-        <Glyph icon={Wifi} size={17} class={ink(site().ink)} />
+        <SiteGlyph icon={SIGNAL} size={17} class={ink(site().ink)} />
+        <SiteGlyph icon={Wifi} size={17} class={ink(site().ink)} />
         <View class="flex-row items-center" style={{ gap: 1.5 }}>
           <View style={{ width: 25, height: 12.5, padding: 2, borderRadius: 4, borderWidth: 1, borderColor: site().faint }}>
             <View class="flex-1" style={{ borderRadius: 1.5, backgroundColor: site().ink }} />

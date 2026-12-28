@@ -5,7 +5,7 @@
 // colors (`site()`), never the theme's: a preset recolors the demos only.
 
 import { Text, View, type JSX } from "nsh";
-import { Glyph } from "./icons";
+import { SiteGlyph } from "./icons";
 import { DISPLAY, site, SYSTEM } from "./site";
 
 /** A text class in color `hex` (an arbitrary value: the site's colors are no tokens). */
@@ -46,7 +46,7 @@ export function SiteButton(props: {
       onPress={props.onPress}
     >
       <If when={props.icon}>
-        <Glyph icon={props.icon!} size={15} class={ink(primary() ? s().onSolid : s().ink)} />
+        <SiteGlyph icon={props.icon!} size={15} class={ink(primary() ? s().onSolid : s().ink)} />
       </If>
       <Text
         style={{
@@ -60,7 +60,7 @@ export function SiteButton(props: {
         {props.label}
       </Text>
       <If when={props.iconEnd}>
-        <Glyph icon={props.iconEnd!} size={15} class={ink(primary() ? s().onSolid : s().muted)} />
+        <SiteGlyph icon={props.iconEnd!} size={15} class={ink(primary() ? s().onSolid : s().muted)} />
       </If>
     </View>
   );
@@ -118,7 +118,7 @@ export function Segmented(props: {
             onPress={() => props.onChange(seg.value)}
           >
             {seg.icon ? (
-              <Glyph icon={seg.icon} size={14} class={ink(on() ? s().ink : s().muted)} />
+              <SiteGlyph icon={seg.icon} size={14} class={ink(on() ? s().ink : s().muted)} />
             ) : (
               <Text style={{ fontFamily: SYSTEM, color: on() ? s().ink : s().muted, fontSize: 12.5, fontWeight: on() ? "550" : "450" }}>
                 {seg.label}

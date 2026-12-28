@@ -8,7 +8,7 @@
 import { Text, View, type JSX } from "nsh";
 import { SlidersHorizontal } from "nsh-icon-lucide";
 import { choosePreset, colorPreset, colorPresets, customTile, densityPreset, densityPresets, isCustom, presetPrimary, presetTile, scheme } from "../theme";
-import { Glyph } from "./icons";
+import { SiteGlyph } from "./icons";
 import { SYSTEM, site } from "./site";
 import { focusRing, ink, Segmented } from "./site-ui";
 
@@ -180,7 +180,7 @@ export function PresetTiles(props: { width: number; onCustomize?: () => void }) 
             ) : (
               <Face background={site().raised}>
                 <View class="flex-1 items-center justify-center">
-                  <Glyph icon={SlidersHorizontal} size={18} class={ink(site().muted)} />
+                  <SiteGlyph icon={SlidersHorizontal} size={18} class={ink(site().muted)} />
                 </View>
               </Face>
             )}

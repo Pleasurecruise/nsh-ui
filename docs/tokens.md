@@ -88,7 +88,9 @@ Tailwind 4's `--line-height` (`text-sm--line-height`).
     `token("text-sm--line-height")` in TSX.
 - **Icons**: an icon in a control is paired with its type, `icon-size-xs/sm/md/lg` = text-control − 2 / ± 0 / + 2 /
   + 2 (12 / 14 / 16 / 16, by the control's `size`, buttons included). An icon without a size takes its control's; its
-  color is its text's.
+  color is its text's. `icon-stroke-width` 2 is how wide icons' lines are, a spinner's arc with them, in units of the
+  24-unit box they are drawn in, so an icon's proportions stay at every size: 1.5 is light, 2.5 heavy. An app's own
+  icons take it where their set has a stroke width: `<Icon icon={Search} strokeWidth={…} />` of `nsh-icon`.
 - **Lines and focus**: `border-width` 1, `ring-width` 3, `ring-opacity` 0.5 (`focus-visible:ring-ring/50
   ring-[3px]`).
 - **Invalid**: `ring-invalid` = `destructive` at 20% (40% in dark): the ring of a focused invalid field.
@@ -594,8 +596,8 @@ with `violet`, Blue `crisp` with `blue`, Paper `editorial` with `paper` and a se
 A style uses the tokens every look has: what they cannot draw is left out, and no token is added for one style.
 
 - **Making one.** [Theme Studio](https://ui.nsh.dev/customize) puts a look together from independent choices (style,
-  base color, accent, charts, font, radius, buttons, fields, depth, menu highlight), alone or by a shuffle that keeps
-  what is locked, and gives it as one theme file or as a link (`?look=<code>`), from which the MCP server's
+  base color, accent, charts, font, radius, buttons, fields, depth, menu highlight, icon weight), alone or by a shuffle
+  that keeps what is locked, and gives it as one theme file or as a link (`?look=<code>`), from which the MCP server's
   `create_theme` (`look`) makes the same file. A code holds the choices and the density, not the tokens edited one by
   one: the file has those. The choices are data in `gallery/create.ts`; a new option goes at its list's end and a new
   choice at the code's end, as a code holds positions. The color themes and `mcp/look.mjs` are written from them by

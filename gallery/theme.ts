@@ -221,6 +221,7 @@ export const foundationTokens = [
   "duration",
   "duration-fast",
   "duration-slow",
+  "icon-stroke-width",
   "border-width",
   "ring-width",
   "ring-opacity",

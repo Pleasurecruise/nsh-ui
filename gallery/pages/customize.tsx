@@ -34,7 +34,7 @@ import {
 } from "../theme";
 import { ColorEdit } from "../ui/color-edit";
 import { framed, previewing } from "../preview";
-import { Glyph, RotateCcw } from "../ui/icons";
+import { SiteGlyph, RotateCcw } from "../ui/icons";
 import { LookActions, LookPanel } from "../ui/look-panel";
 import { showLook } from "../router";
 import { NotificationsCard, PlanCard, Showcase } from "../ui/showcase";
@@ -103,7 +103,7 @@ function CopyButton(props: { size?: "sm" | "md"; class?: string }) {
 function ResetButton(props: { size?: "sm" | "md" }) {
   return (
     <Button size={props.size ?? "sm"} variant="outline" disabled={editCount() === 0} onPress={resetAll}>
-      <Glyph icon={RotateCcw} size={13} />
+      <SiteGlyph icon={RotateCcw} size={13} />
       <Text>Reset</Text>
     </Button>
   );
@@ -137,7 +137,7 @@ function FileBar() {
     <View class="gap-3.5 px-6 pt-5 pb-5" style={{ borderBottomWidth: 1, borderColor: site().line }}>
       <View class="flex-row items-center justify-between">
         <View class="flex-row items-center gap-2">
-          <Glyph icon={FileText} size={14} class={ink(site().muted)} />
+          <SiteGlyph icon={FileText} size={14} class={ink(site().muted)} />
           <Text class="font-mono text-[13px]" style={{ color: site().ink }}>my-theme.json</Text>
         </View>
         <Badge variant={editCount() > 0 ? "default" : "secondary"}>
@@ -168,7 +168,7 @@ function Seeds() {
                   accessibilityLabel={`Reset ${s.label}`}
                   onPress={() => resetToken(s.name)}
                 >
-                  <Glyph icon={RotateCcw} size={12} />
+                  <SiteGlyph icon={RotateCcw} size={12} />
                 </Button>
               </If>
             </View>
@@ -200,7 +200,7 @@ function ResetGlyph(props: { names: string[]; label: string }) {
           accessibilityLabel={`Reset ${props.label}`}
           onPress={() => props.names.forEach(resetToken)}
         >
-          <Glyph icon={RotateCcw} size={12} />
+          <SiteGlyph icon={RotateCcw} size={12} />
         </Button>
       </If>
     </View>
@@ -356,7 +356,7 @@ function ColorGroups(props: { open: () => string[]; toggle: (title: string) => v
               accessibilityState={{ expanded: isOpen() }}
               onPress={() => props.toggle(g.title)}
             >
-              <Glyph icon={isOpen() ? ChevronDown : ChevronRight} size={14} class={ink(site().muted)} />
+              <SiteGlyph icon={isOpen() ? ChevronDown : ChevronRight} size={14} class={ink(site().muted)} />
               <Text class="flex-1 text-sm" style={{ color: site().ink }}>{g.title}</Text>
               <If when={names.some(isEdited)}>
                 <View class="size-1.5 rounded-full bg-primary" accessibilityLabel="Edited" />
@@ -413,7 +413,7 @@ function ColorRow(props: { fill: string; text: string | null }) {
           accessibilityLabel={`Reset ${props.fill}`}
           onPress={() => names.forEach(resetToken)}
         >
-          <Glyph icon={RotateCcw} size={12} />
+          <SiteGlyph icon={RotateCcw} size={12} />
         </Button>
       </If>
       <Text class="font-mono text-[11px] tabular-nums" style={{ color: site().muted }}>{formatValue(props.fill)}</Text>
@@ -453,7 +453,7 @@ function PanelBody() {
         onPress={() => tuning.set(!tuning())}
       >
         <Text class="flex-1" style={{ fontFamily: SYSTEM, color: site().ink, fontSize: 13.5, fontWeight: "550" }}>Fine-tune every token</Text>
-        <Glyph icon={tuning() ? ChevronDown : ChevronRight} size={14} class={ink(site().muted)} />
+        <SiteGlyph icon={tuning() ? ChevronDown : ChevronRight} size={14} class={ink(site().muted)} />
       </View>
       <If when={tuning()}>
         <TokenSections />

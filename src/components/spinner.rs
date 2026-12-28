@@ -7,7 +7,7 @@ use nsh_core::{SvgPaint, canvas::LineCap, prelude::*};
 
 use crate::{
     foundation::{
-        icon::{icon_size_here, icon_size_token, text_color_here},
+        icon::{icon_size_here, icon_size_token, icon_stroke_width, text_color_here},
         labels::{self, Label},
         motion,
         size::Size,
@@ -138,8 +138,9 @@ pub(crate) fn arc_view(t: Theme, side: impl Fn() -> Points + Copy + 'static) -> 
             .get()
             .map_or((side().0, side().0), |b| (b.width.0, b.height.0));
         let s = w.min(h);
-        // lucide's `loader-circle`: radius 9 and stroke 2 in a 24 box.
-        let (radius, width) = (s * 9.0 / 24.0, s * 2.0 / 24.0);
+        // lucide's `loader-circle`: radius 9 in a 24 box, its line as wide
+        // as the icons'.
+        let (radius, width) = (s * 9.0 / 24.0, s * icon_stroke_width(t) / 24.0);
         Painter::new()
             .begin_path()
             .arc(w / 2.0, h / 2.0, radius, &tail, &head)

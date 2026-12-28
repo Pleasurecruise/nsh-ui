@@ -50,6 +50,14 @@ test("a chosen radius replaces every corner of the style", () => {
   expect(compose({ ...look("violet"), button: "rounded" }).theme?.["button-radius"]).toBe("12px");
 });
 
+test("icons are as heavy as the style has them, until a weight is chosen", () => {
+  const look = (id: string) => looks.find((l) => l.id === id)!.choices;
+  const weight = (choices: ReturnType<typeof look>) => compose(choices).theme?.["icon-stroke-width"];
+  expect(["neutral", "paper", "mono"].map((id) => weight(look(id)))).toEqual([undefined, "1.5", "2.5"]);
+  expect(weight({ ...look("paper"), icon: "regular" })).toBe("2");
+  expect(weight({ ...look("neutral"), icon: "bold" })).toBe("2.5");
+});
+
 test(
   "NSH takes every option, and a preset puts the look back",
   async () => {

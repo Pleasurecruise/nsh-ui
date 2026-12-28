@@ -15,6 +15,7 @@
       "dialog-title-font-size": "24px",
       "dialog-padding": "32px",
       "font-weight-semibold": "600",
+      "icon-stroke-width": "1.5",
       "field-group-gap": "20px",
       "button-padding-x-md": "20px",
       "badge-radius": "2px",

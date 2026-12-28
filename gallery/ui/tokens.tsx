@@ -21,7 +21,7 @@ import {
 } from "../theme";
 import { ColorEdit } from "./color-edit";
 import { Stepper } from "./controls";
-import { Glyph, RotateCcw } from "./icons";
+import { SiteGlyph, RotateCcw } from "./icons";
 import { Section } from "./layout";
 import { framed } from "../preview";
 import { compact, narrow } from "./screen";
@@ -42,6 +42,7 @@ function rangeOf(name: string): { min: number; max: number; step: number; format
   if (/max-width/.test(name)) return { min: 120, max: 640, step: 20 };
   // An offset may pull a popup back over its trigger (`menu-sub-offset`: −5).
   if (/offset/.test(name)) return { min: -24, max: 24, step: 1 };
+  if (name === "icon-stroke-width") return { min: 0.5, max: 4, step: 0.25 };
   if (/thickness|border-width|ring-width/.test(name)) return { min: 0, max: 6, step: 0.5 };
   // A popup's or the toast stack's width.
   if (/^(popover|toast)-width$/.test(name)) return { min: 160, max: 480, step: 4 };
@@ -121,7 +122,7 @@ function TokenRow(props: { name: string }) {
           accessibilityLabel={`Reset ${props.name}`}
           onPress={() => resetToken(props.name)}
         >
-          <Glyph icon={RotateCcw} size={12} />
+          <SiteGlyph icon={RotateCcw} size={12} />
         </Button>
       </If>
     </View>

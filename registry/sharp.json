@@ -8,6 +8,7 @@
     "theme": {
       "radius": "0px",
       "text-control": "13px",
+      "icon-stroke-width": "2.5",
       "card-padding": "20px",
       "card-gap": "20px",
       "card-title-font-size": "14px",

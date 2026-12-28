@@ -94,6 +94,7 @@ var editorial_default = {
       "dialog-title-font-size": "24px",
       "dialog-padding": "32px",
       "font-weight-semibold": "600",
+      "icon-stroke-width": "1.5",
       "field-group-gap": "20px",
       "button-padding-x-md": "20px",
       "badge-radius": "2px",
@@ -362,6 +363,7 @@ var sharp_default = {
     theme: {
       radius: "0px",
       "text-control": "13px",
+      "icon-stroke-width": "2.5",
       "card-padding": "20px",
       "card-gap": "20px",
       "card-title-font-size": "14px",
@@ -684,6 +686,10 @@ var menus = [
     })
   }
 ];
+var icons = [
+  DEFAULT,
+  ...[["thin", "Thin", 1.5], ["regular", "Regular", 2], ["bold", "Bold", 2.5]].map(([id, label, width]) => ({ id, label, vars: { theme: { "icon-stroke-width": String(width) } } }))
+];
 var own = { id: "default", label: "Default" };
 var axes = {
   style: { label: "Style", options: styles },
@@ -695,7 +701,8 @@ var axes = {
   button: { label: "Buttons", options: buttons },
   field: { label: "Fields", options: fields },
   depth: { label: "Depth", options: depths },
-  menu: { label: "Menu highlight", options: menus }
+  menu: { label: "Menu highlight", options: menus },
+  icon: { label: "Icon weight", options: icons }
 };
 var axisNames = Object.keys(axes);
 var plain = {
@@ -708,7 +715,8 @@ var plain = {
   button: "default",
   field: "default",
   depth: "default",
-  menu: "default"
+  menu: "default",
+  icon: "default"
 };
 var look = (id, label, choices) => ({ id, label, choices: { ...plain, ...choices } });
 var looks = [
@@ -748,6 +756,7 @@ function compose(c) {
     find(fields, c.field)?.vars,
     find(depths, c.depth)?.vars,
     find(menus, c.menu)?.vars,
+    find(icons, c.icon)?.vars,
     find(fonts, c.font)?.vars
   ]);
 }
@@ -767,7 +776,8 @@ var fieldsOfCode = [
   ["field", 3],
   ["depth", 3],
   ["menu", 2],
-  ["density", 2]
+  ["density", 2],
+  ["icon", 3]
 ];
 var optionsOf = (name) => name === "density" ? densities : axes[name].options;
 function decode(code) {

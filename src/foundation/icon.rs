@@ -2,14 +2,17 @@
 //! drawn with `currentColor`, so they take the color of the text of the
 //! library's part they are in (`foreground` outside every such part). Their
 //! size follows `Size` (12 / 14 / 16 / 16), from the control they are in
-//! when not given.
+//! when not given, and the width of their lines the theme's
+//! `icon-stroke-width`.
 
 use nsh_core::{element::ImageSrc, prelude::*};
 
 use super::size::Size;
 use crate::theme::{
     Theme, Token, kind,
-    semantic::{FOREGROUND, ICON_SIZE_LG, ICON_SIZE_MD, ICON_SIZE_SM, ICON_SIZE_XS},
+    semantic::{
+        FOREGROUND, ICON_SIZE_LG, ICON_SIZE_MD, ICON_SIZE_SM, ICON_SIZE_XS, ICON_STROKE_WIDTH,
+    },
     theme,
 };
 
@@ -168,6 +171,32 @@ pub fn icon_size_token(size: Size) -> Token<kind::Length> {
     size.pick(ICON_SIZE_XS, ICON_SIZE_SM, ICON_SIZE_MD, ICON_SIZE_LG)
 }
 
+/// The width of the lines in every file of `icons/`, as lucide draws them.
+const DRAWN_STROKE_WIDTH: f32 = 2.0;
+
+/// The width of icons' lines, in units of their 24-unit box
+/// (`icon-stroke-width`). A theme's 0, which would leave no icon to see, or
+/// a negative number, which SVG does not take, is lucide's own width.
+pub(crate) fn icon_stroke_width(t: Theme) -> f32 {
+    let width = t.number(ICON_STROKE_WIDTH);
+    if width.is_finite() && width > 0.0 {
+        width
+    } else {
+        DRAWN_STROKE_WIDTH
+    }
+}
+
+/// The SVG of `name` with its lines `width` wide.
+fn markup_with_stroke(name: IconName, width: f32) -> ImageSrc {
+    let markup = name.markup();
+    if width == DRAWN_STROKE_WIDTH {
+        return ImageSrc::svg_markup(markup);
+    }
+    ImageSrc::svg_markup(
+        &markup.replace("stroke-width=\"2\"", &format!("stroke-width=\"{width}\"")),
+    )
+}
+
 /// The size icons take inside a control that does not give them one
 /// (a button's, an input's): provided by the control.
 #[derive(Debug, Clone, Copy)]
@@ -265,11 +294,11 @@ pub fn Icon(props: IconProps, _cx: Scope<NoEvent>) -> impl IntoElement {
 /// The svg of icon `name`, `side` points square (for components drawing
 /// their own icon parts).
 pub(crate) fn icon_view(
-    _t: Theme,
+    t: Theme,
     name: impl Fn() -> IconName + 'static,
     side: impl Fn() -> Points + Copy + 'static,
 ) -> Svg {
-    svg(move || ImageSrc::svg_markup(name().markup()))
+    svg(move || markup_with_stroke(name(), icon_stroke_width(t)))
         .w(side)
         .h(side)
         .flex_shrink_0()
