@@ -93,10 +93,10 @@ tokens! {
     /// The smallest corners (a dialog's close button, Tailwind's
     /// `rounded-xs`): `radius` − 8, never below 0.
     RADIUS_XS: Length = "radius-xs" => |t| t.max(t.length(RADIUS) - 8.0, t.px(0.0)),
-    /// Small corners (badges, checkboxes): `radius` − 4.
-    RADIUS_SM: Length = "radius-sm" => |t| t.length(RADIUS) - 4.0,
-    /// Controls' corners (buttons, inputs): `radius` − 2.
-    RADIUS_MD: Length = "radius-md" => |t| t.length(RADIUS) - 2.0,
+    /// Small corners (badges, checkboxes): `radius` − 4, never below 0.
+    RADIUS_SM: Length = "radius-sm" => |t| t.max(t.length(RADIUS) - 4.0, t.px(0.0)),
+    /// Controls' corners (buttons, inputs): `radius` − 2, never below 0.
+    RADIUS_MD: Length = "radius-md" => |t| t.max(t.length(RADIUS) - 2.0, t.px(0.0)),
     /// Larger surfaces (popovers): `radius`.
     RADIUS_LG: Length = "radius-lg" => |t| t.length(RADIUS),
     /// Cards and dialogs: `radius` + 4.
