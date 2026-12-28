@@ -11,7 +11,7 @@ import Posters from '../components/Posters.astro';
 import { codeHtml } from '../lib/code';
 import { components, kinds } from '../lib/components';
 import { github, icon } from '../lib/icons';
-import { BASE, INSTALL, MCP_INSTALL, NSH_SITE, REPOSITORY, SKILL_INSTALL, href } from '../lib/site';
+import { BASE, INSTALL, MCP_INSTALL, NSH_SITE, REPOSITORY, SKILL_INSTALL, STAGE, href } from '../lib/site';
 import { INVITE_FILE, INVITE_SOURCE } from '../../../gallery/ui/sample-source';
 
 const knobs = [
@@ -164,6 +164,7 @@ const start = Object.fromEntries(knobs.map((k) => [k.name, k.start]));
           <span>NSH UI</span>
         </div>
         <p>Components and design tokens for NSH apps.</p>
+        <p>{STAGE}: components, tokens and looks may still change.</p>
         <p>Code licensed under Apache-2.0. Developed by Longbridge.</p>
       </div>
       <nav class="site-footer__links" aria-label="Site">

@@ -9,7 +9,7 @@
 import { Clipboard, openUrl, Scroll, signal, Text, View, type JSX } from "nsh";
 import { componentPages } from "../catalog";
 import { navigate } from "../router";
-import { Logo } from "../ui/brand";
+import { Logo, STAGE } from "../ui/brand";
 import { Code } from "../ui/code";
 import { HeroDemo } from "../ui/hero-demo";
 import { Check, Copy, Glyph } from "../ui/icons";
@@ -307,6 +307,7 @@ function Footer() {
             <Text style={{ color: s().ink, fontSize: 14, fontWeight: "640", letterSpacing: -0.3 }}>NSH UI</Text>
           </View>
           <Text style={{ color: s().muted, fontSize: 13.5, lineHeight: 21 }}>Components and design tokens for NSH apps.</Text>
+          <Text style={{ color: s().muted, fontSize: 13.5, lineHeight: 21 }}>{`${STAGE}: components, tokens and looks may still change.`}</Text>
           <Text style={{ color: s().muted, fontSize: 13.5, lineHeight: 21 }}>
             Code licensed under Apache-2.0. Developed by Longbridge.
           </Text>
