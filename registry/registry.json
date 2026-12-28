@@ -7,7 +7,37 @@
       "name": "nsh",
       "type": "registry:style",
       "title": "NSH",
-      "description": "NSH's own look, as on nsh.dev: green buttons in capsules, flat fields and green-gray surfaces."
+      "description": "NSH's own look, as on nsh.dev: large gray panels without an edge, capsules, medium-weight titles, and green kept for what matters."
+    },
+    {
+      "name": "market",
+      "type": "registry:style",
+      "title": "Market",
+      "description": "A quote page's calm: white panels with a thin edge and no shadow, capsule buttons, and what is selected in solid ink."
+    },
+    {
+      "name": "soft",
+      "type": "registry:style",
+      "title": "Soft",
+      "description": "Round and quiet: capsule buttons, fields filled instead of outlined, cards with large corners and no edge."
+    },
+    {
+      "name": "crisp",
+      "type": "registry:style",
+      "title": "Crisp",
+      "description": "White cards that float over a tinted page, tight corners, and secondary controls washed in the primary color."
+    },
+    {
+      "name": "sharp",
+      "type": "registry:style",
+      "title": "Sharp",
+      "description": "Drawn with a ruler: no corner is round, nothing casts a shadow, and what is chosen turns to solid ink."
+    },
+    {
+      "name": "editorial",
+      "type": "registry:style",
+      "title": "Editorial",
+      "description": "Set like a printed page: wide margins, large titles, outlines in ink and no shadows."
     },
     {
       "name": "compact",
@@ -19,19 +49,25 @@
       "name": "longbridge",
       "type": "registry:theme",
       "title": "Longbridge",
-      "description": "The Longbridge colors: teal in light, mint in dark."
+      "description": "The colors of longbridge.com: teal, brighter in dark, on cool white and ink, with pink and amber in the charts."
     },
     {
       "name": "violet",
       "type": "registry:theme",
       "title": "Violet",
-      "description": "A violet primary color, with charts to match."
+      "description": "A violet primary color on lilac-tinted surfaces, with charts to match."
     },
     {
       "name": "blue",
       "type": "registry:theme",
       "title": "Blue",
-      "description": "A blue primary color, with charts to match."
+      "description": "A blue primary color on cool slate surfaces, with charts to match."
+    },
+    {
+      "name": "paper",
+      "type": "registry:theme",
+      "title": "Paper",
+      "description": "Clay on warm paper and brown-black ink, with charts to match."
     }
   ]
 }

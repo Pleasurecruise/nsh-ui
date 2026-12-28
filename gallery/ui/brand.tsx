@@ -6,7 +6,7 @@ import { Image, Text, View } from "nsh";
 import logoDark from "../brand/nsh-logo-dark.svg";
 import logoLight from "../brand/nsh-logo-light.svg";
 import { scheme } from "../theme";
-import { DISPLAY, sites } from "./site";
+import { DISPLAY, SYSTEM, sites } from "./site";
 
 /** The appearance a brand is drawn for: `dark` when given, else the shown one. */
 const isDark = (dark?: boolean) => dark ?? scheme() === "dark";
@@ -55,7 +55,7 @@ export function StageBadge() {
       class="flex-row items-center"
       style={{ height: 20, paddingHorizontal: 7, borderWidth: 1, borderColor: s().border, borderRadius: 10 }}
     >
-      <Text style={{ color: s().muted, fontSize: 11, fontWeight: "500" }}>{STAGE}</Text>
+      <Text style={{ fontFamily: SYSTEM, color: s().muted, fontSize: 11, fontWeight: "500" }}>{STAGE}</Text>
     </View>
   );
 }

@@ -4,7 +4,7 @@
 // (with the way back to Native Shell) and the link to the components, then
 // the theme, the appearance and GitHub.
 
-import { computed, keymap, openUrl, platform, safeArea, Scroll, signal, Text, View, type JSX } from "nsh";
+import { computed, keymap, openUrl, platform, safeArea, Scroll, signal, Text, View, type JSX, windowSize } from "nsh";
 import { TitleBar, Sheet } from "nsh/base";
 import { Head } from "nsh/web";
 import {
@@ -31,8 +31,8 @@ import { PhonePane, StatusBar } from "./phone";
 import { BAR, NavigationBar, phoneGround } from "./phone-app";
 import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
-import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
-import { DISPLAY, NSH_SITE, REPOSITORY, site } from "./site";
+import { densityLabel, DensitySwitch, PresetSwatch, presetLabel, PresetTiles } from "./theme-picker";
+import { DISPLAY, NSH_SITE, REPOSITORY, site, SYSTEM } from "./site";
 import { focusRing, ink, Segmented } from "./site-ui";
 
 export { REPOSITORY };
@@ -60,8 +60,8 @@ function Project(props: { name: string; line: string; label?: string; current?: 
     >
       <Logo size={28} />
       <View class="flex-1 gap-0.5">
-        <Text style={{ color: site().ink, fontSize: 13.5, fontWeight: "600", letterSpacing: -0.2 }}>{props.name}</Text>
-        <Text style={{ color: site().muted, fontSize: 12 }}>{props.line}</Text>
+        <Text style={{ fontFamily: SYSTEM, color: site().ink, fontSize: 13.5, fontWeight: "600", letterSpacing: -0.2 }}>{props.name}</Text>
+        <Text style={{ fontFamily: SYSTEM, color: site().muted, fontSize: 12 }}>{props.line}</Text>
       </View>
       <If when={props.external}>
         <Glyph icon={ArrowUpRight} size={14} class={ink(site().faint)} />
@@ -134,33 +134,40 @@ function BrandMenu() {
   );
 }
 
-/**
- * "Components", as nsh.dev's header links its sections: the way to the
- * components' overview from every page. Lit there and on each component's
- * page. Phones reach the pages from the menu button instead.
- */
-function ComponentsLink() {
-  const current = () => route() === "components" || componentPages.some((p) => p.id === route());
+/** A page the header links, as nsh.dev's links its sections; lit there. Phones reach the pages from the menu button. */
+function NavLink(props: { label: string; id: string; current: boolean; first?: boolean }) {
   return (
     <View
       class={`h-8 flex-row items-center ${focusRing}`}
       style={{
-        // 10 from the brand's menu, as the site's home page puts it: the row's `gap-1` and 6.
-        marginLeft: 6,
+        // The first, 10 from the brand's menu, as the site's home page puts it: the row's `gap-1` and 6.
+        marginLeft: props.first ? 6 : 0,
         paddingHorizontal: 10,
         borderRadius: 8,
         cursor: "pointer",
-        backgroundColor: current() ? site().hover : undefined,
+        backgroundColor: props.current ? site().hover : undefined,
       }}
       hoverStyle={{ backgroundColor: site().hover }}
       role="link"
-      accessibilityLabel="Components"
-      onPress={() => navigate("components")}
+      accessibilityLabel={props.label}
+      onPress={() => navigate(props.id)}
     >
-      <Text style={{ color: current() ? site().ink : site().muted, fontSize: 13.5, fontWeight: current() ? "600" : "520" }}>
-        Components
+      <Text style={{ fontFamily: SYSTEM, color: props.current ? site().ink : site().muted, fontSize: 13.5, fontWeight: props.current ? "600" : "520" }}>
+        {props.label}
       </Text>
     </View>
+  );
+}
+
+/** "Components", lit on each component's page too, and "Theme Studio" where the row has room for it. */
+function NavLinks() {
+  return (
+    <>
+      <NavLink label="Components" id="components" first current={route() === "components" || componentPages.some((p) => p.id === route())} />
+      <If when={windowSize().width >= 800}>
+        <NavLink label="Theme Studio" id="customize" current={route() === "customize"} />
+      </If>
+    </>
   );
 }
 
@@ -171,6 +178,8 @@ function ThemeMenu(props: { iconOnly?: boolean }) {
     open.set(false);
     navigate("customize");
   };
+  // Within the window on a phone, 8 from its sides.
+  const width = () => Math.min(388, windowSize().width - 16);
   const s = () => site();
   return (
     <Popover
@@ -178,8 +187,8 @@ function ThemeMenu(props: { iconOnly?: boolean }) {
       onOpenChange={(e) => open.set(e.open)}
       placement="bottom"
       align="end"
-      class="w-[340px] gap-0 p-0"
-      style={{ backgroundColor: s().card, borderColor: s().border }}
+      class="gap-0 p-0"
+      style={{ width: width(), backgroundColor: s().card, borderColor: s().border }}
       trigger={
         <View
           class={`h-8 flex-row items-center gap-2 rounded-lg ${focusRing}`}
@@ -190,44 +199,18 @@ function ThemeMenu(props: { iconOnly?: boolean }) {
         >
           <PresetSwatch id={colorPreset()} size={14} />
           <If when={!props.iconOnly}>
-            <Text style={{ color: s().ink, fontSize: 13.5, fontWeight: "500" }}>Theme</Text>
+            <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 13.5, fontWeight: "500" }}>Theme</Text>
             <Glyph icon={ChevronDown} size={14} class={ink(s().faint)} />
           </If>
         </View>
       }
     >
-      <View class="gap-1 px-5 pt-4 pb-4">
-        <Text style={{ color: s().ink, fontSize: 14, fontWeight: "600", letterSpacing: -0.2 }}>Theme</Text>
-        <Text style={{ color: s().muted, fontSize: 12.5, lineHeight: 18 }}>
-          Recolors every demo on the site, in light and dark.
-        </Text>
+      <View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 16 }}>
+        <PresetTiles width={width() - 30} onCustomize={studio} />
       </View>
-      <View style={{ height: 1, backgroundColor: s().line }} />
-      <View class="gap-3 px-5 pt-4 pb-5">
-        <Text class="font-mono" style={{ color: s().faint, fontSize: 10.5, letterSpacing: 1.4 }}>COLOR</Text>
-        <PresetSwatches labels spread />
-      </View>
-      <View style={{ height: 1, backgroundColor: s().line }} />
-      <View class="gap-3 px-5 pt-4 pb-5">
-        <Text class="font-mono" style={{ color: s().faint, fontSize: 10.5, letterSpacing: 1.4 }}>DENSITY</Text>
-        <DensityTiles />
-      </View>
-      <View style={{ height: 1, backgroundColor: s().line }} />
-      <View
-        class={`h-11 flex-row items-center justify-between px-5 ${focusRing}`}
-        style={{
-          // The popover's last row: its fill turns with the popover's bottom corners, inside the edge.
-          borderBottomLeftRadius: numberOf("popover-radius") - numberOf("border-width"),
-          borderBottomRightRadius: numberOf("popover-radius") - numberOf("border-width"),
-          cursor: "pointer",
-        }}
-        hoverStyle={{ backgroundColor: s().hover }}
-        role="link"
-        accessibilityLabel="Open the theme studio"
-        onPress={studio}
-      >
-        <Text style={{ color: s().citrus, fontSize: 13, fontWeight: "550" }}>Every token, in the theme studio</Text>
-        <Glyph icon={ArrowRight} size={14} class={ink(s().citrus)} />
+      <View class="flex-row items-center justify-between pr-3 pl-4" style={{ height: 52, borderTopWidth: 1, borderColor: s().line }}>
+        <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 13, fontWeight: "500" }}>Density</Text>
+        <DensitySwitch />
       </View>
     </Popover>
   );
@@ -297,7 +280,7 @@ function GitHubButton() {
 }
 
 /**
- * The header: the brand and "Components", then the theme, the appearance and
+ * The header: the brand, "Components" and "Theme Studio", then the theme, the appearance and
  * GitHub, on the site's ground under a hairline, as nsh.dev's, on every page.
  */
 function Header(props: { onMenu: () => void }) {
@@ -318,7 +301,7 @@ function Header(props: { onMenu: () => void }) {
           <If when={!(macos && compact())}>
             <StageBadge />
           </If>
-          <ComponentsLink />
+          <NavLinks />
         </If>
       </View>
       <View class="flex-row items-center gap-2">
@@ -466,7 +449,7 @@ function Sidebar(props: { onSelect?: () => void; class?: string }) {
             onPress={() => openUrl(REPOSITORY)}
           >
             <Glyph icon={GitHub} size={14} class={ink(s().muted)} />
-            <Text style={{ color: s().muted, fontSize: 13.5 }}>GitHub</Text>
+            <Text style={{ fontFamily: SYSTEM, color: s().muted, fontSize: 13.5 }}>GitHub</Text>
           </View>
         </If>
       </Scroll>
@@ -486,12 +469,12 @@ function PagerLink(props: { page: PageEntry; next?: boolean }) {
       accessibilityLabel={`${props.next ? "Next" : "Previous"}: ${props.page.label}`}
       onPress={() => navigate(props.page.id)}
     >
-      <Text style={{ color: s().faint, fontSize: 12, fontWeight: "500" }}>{props.next ? "Next" : "Previous"}</Text>
+      <Text style={{ fontFamily: SYSTEM, color: s().faint, fontSize: 12, fontWeight: "500" }}>{props.next ? "Next" : "Previous"}</Text>
       <View class="flex-row items-center gap-1.5">
         <If when={!props.next}>
           <Glyph icon={ArrowLeft} size={14} class={ink(s().muted)} />
         </If>
-        <Text style={{ color: s().ink, fontSize: 14.5, fontWeight: "550", letterSpacing: -0.1 }}>{props.page.label}</Text>
+        <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 14.5, fontWeight: "550", letterSpacing: -0.1 }}>{props.page.label}</Text>
         <If when={props.next}>
           <Glyph icon={ArrowRight} size={14} class={ink(s().muted)} />
         </If>

@@ -4,6 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { ToolError, closest, isObject, presetFile, presets, read, seeds, tokenKind, tokens } from "./data.mjs";
+import { themeOf } from "./look.mjs";
 
 // CSS named colors are a closed set. A bare word such as "false" or
 // "primray" cannot double as a color.
@@ -103,11 +104,18 @@ function luminance(color) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** The code of a look made in Theme Studio, from the code itself or the link that has it. */
+const lookCode = (look) => look.trim().match(/[?&]look=([^&#]*)/)?.[1] ?? look.trim();
+
 /** A theme file from `tokens` (name → value; a color may be
- * `{ light, dark }`), over a `style` and then a `preset` of the registry when they are named. A color whose
+ * `{ light, dark }`), over a `style` and then a `preset` of the registry when they are named, or over a `look` of
+ * Theme Studio. A color whose
  * `-foreground` is a token and is not given gets a near-white or
  * near-black one, whichever reads on it. */
-export function createTheme({ name, style, preset, tokens: given = {} }) {
+export function createTheme({ name, style, preset, look, tokens: given }) {
+  if (!given && !look) throw new ToolError('Give "tokens", or the "look" to make a file of.');
+  if (look && (style || preset)) throw new ToolError('A "look" has its style and colors: leave "style" and "preset" out.');
+  given ??= {};
   const problems = [];
   const notes = [];
   const vars = { theme: {}, light: {}, dark: {} };
@@ -117,6 +125,13 @@ export function createTheme({ name, style, preset, tokens: given = {} }) {
     if (item === "default") throw new ToolError('"default" is every token at its default: start from nothing instead');
     const file = JSON.parse(read(presetFile(item)));
     for (const part of Object.keys(vars)) Object.assign(vars[part], file.cssVars[part]);
+  }
+  if (look) {
+    const code = lookCode(look);
+    const made = themeOf(code);
+    if (!made) throw new ToolError(`"${code}" is no look of this release: copy the link again from https://ui.nsh.dev/customize, or serve a newer release`);
+    for (const part of Object.keys(vars)) Object.assign(vars[part], made[part]);
+    from.push(`look ${code}`);
   }
   for (const [token, value] of Object.entries(given)) {
     const kind = tokenKind(token);
@@ -164,7 +179,8 @@ export function createTheme({ name, style, preset, tokens: given = {} }) {
   }
   const cssVars = Object.fromEntries(Object.entries(vars).filter(([, v]) => Object.keys(v).length));
   const theme = { name: name ?? (from.length ? `nsh-ui ${from.join(", ")}, edited` : "app theme"), cssVars };
-  const after = checkTheme(theme);
+  // NSH's own token, which a look with a font sets.
+  const after = checkTheme(theme, new Set(["font-sans"]));
   if (after.length) throw new ToolError(after.map((problem) => problem.text).join("\n"));
   return { theme, notes };
 }

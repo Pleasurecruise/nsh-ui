@@ -2,7 +2,7 @@
 // itself in, on a loop. It starts as a draft for one customer, ready to
 // send; then it clears the customer, types another's name and picks the
 // match, picks a due date, slides the amount up, sends, and a note confirms; then
-// the theme moves on (the next color preset, another radius) and it starts
+// the theme moves on (the next preset) and it starts
 // over, so a visitor sees the same components restyled without doing a
 // thing. Every step is the components' real state, set from timers: a
 // press, a drag or a pick by the visitor, or any control under the sheet,
@@ -33,12 +33,13 @@ import {
 } from "nsh-ui";
 import { CircleCheck, Moon, Pause, Play, Sun } from "nsh-icon-lucide";
 import { adoptTheme, showPreset } from "../sync";
-import { colorPreset, colorPresets, cssColor, scheme } from "../theme";
+import { colorPreset, colorPresets, cssColor, evenMeasures, evenTokens, scheme } from "../theme";
 import { Glyph } from "./icons";
 import { AmountsCard, CollectedCard, Floating, type Pointer, PresenceCard } from "./hero-cards";
 import { COLLECTED, DUE, heroLayout, money, OVERLAP } from "./hero-data";
 import { floatShadow, stageFill, windowShadow } from "./stage";
 import { keyboardUsed } from "./screen";
+import { RollingNumber } from "./rolling-number";
 import { PresetSwatches } from "./theme-picker";
 import { focusRing } from "./site-ui";
 
@@ -51,10 +52,10 @@ const customers: SelectItem[] = [
   { value: "orbit", title: "Orbit Freight" },
 ];
 
-/** The radii the loop and the controls step through: sharp, the default, round. */
-const radii = [
+/** The radii the controls offer: sharp, the look's own, round. */
+const radii: { label: string; value?: string; glyph: number }[] = [
   { label: "Sharp corners", value: "0.25rem", glyph: 2 },
-  { label: "Default corners", value: "0.625rem", glyph: 4.5 },
+  { label: "Default corners", glyph: 4.5 },
   { label: "Round corners", value: "1rem", glyph: 7 },
 ];
 
@@ -185,7 +186,6 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
           const i = colorPresets.findIndex((p) => p.id === colorPreset());
           ownPreset = colorPresets[(i + 1) % colorPresets.length].id;
           showPreset(ownPreset);
-          radius.set((radius() + 1) % radii.length);
         }),
       );
       at(CYCLE, loop);
@@ -199,6 +199,11 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
 
   const layout = () => heroLayout(props.width);
   const phone = () => layout().phone;
+  /** The radius chosen under the sheet; none, and the preset's own shape shows. */
+  const corners = (): Record<string, string> => {
+    const { value } = radii[radius()];
+    return value ? { radius: value } : {};
+  };
   const sheetWidth = () => layout().sheet;
   const cards = () => layout().cards;
   // The calendar opens beside the sheet, on its left: the cards there make way.
@@ -222,7 +227,10 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
         ...(props.bare ? {} : stageFill()),
       }}
     >
-      <ThemeScope tokens={{ radius: radii[radius()].value }} appearance={look()} class="relative mb-5">
+      {/* A new scope for new measures (the density, an edit): one given new ones in place does not pass them on. */}
+      <Each of={[JSON.stringify(evenMeasures())]}>
+        {() => (
+      <ThemeScope tokens={{ ...evenTokens(), ...corners() }} appearance={look()} class="relative mb-5">
         <Card style={{ width: sheetWidth(), boxShadow: windowShadow(), transitionProperty: "all", transitionDuration: 250 }}>
           <CardHeader>
             <CardTitle>
@@ -276,9 +284,10 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
                   <Label>
                     <Text>Amount</Text>
                   </Label>
-                  <Label class="tabular-nums">
-                    <Text>{money(amount())}</Text>
-                  </Label>
+                  {/* As tall as the label beside it, whose line is its type's size; the wheels need more, for figures that hang below the line. */}
+                  <View class="justify-center" style={{ height: parseFloat(evenMeasures()["text-control"]) }}>
+                    <RollingNumber text={money(amount())} fontSize={parseFloat(evenMeasures()["text-control"])} lineHeight={20} class="font-medium" />
+                  </View>
                 </View>
                 <View class="h-8 justify-center">
                   <Slider
@@ -362,6 +371,8 @@ export function HeroDemo(props: { width: number; inView: boolean; bare?: boolean
           </Card>
         </View>
       </ThemeScope>
+        )}
+      </Each>
 
       <Controls
         radius={radius()}

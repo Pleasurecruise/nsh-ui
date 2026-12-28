@@ -17,12 +17,12 @@
 //   section pressed there scrolls the frame (`preview-scroll`).
 //
 // The theme needs little here: every page of the site follows its changes already. The frame's address carries the look
-// it starts in, which an address of the page may have chosen (`?preset=blue`) without saving it.
+// it starts in, which an address of the page may have chosen (`?preset=blue`, `?look=a3Hv`) without saving it.
 
 import { computed, signal, UrlScheme, untracked, type ViewRef, windowSize } from "nsh";
 import { launchParams, route } from "./router";
 import { channel } from "./sync";
-import { appearance, colorPreset, densityPreset } from "./theme";
+import { appearance, lookCode } from "./theme";
 
 export type Viewport = "desktop" | "mobile";
 
@@ -84,7 +84,7 @@ const own = Math.random().toString(36).slice(2, 10);
 
 /** The page the frame shows at first, as an address beside the site's own, in the theme shown now. */
 export const frameAddress = (page: string) =>
-  `${page}?solo&idiom=phone&preview=${own}&preset=${colorPreset()}&density=${densityPreset()}&appearance=${appearance()}`;
+  `${page}?solo&idiom=phone&preview=${own}&look=${lookCode()}&appearance=${appearance()}`;
 
 /** Whether the frame has drawn. */
 export const frameReady = signal(false);

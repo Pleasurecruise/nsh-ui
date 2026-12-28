@@ -186,7 +186,7 @@ const TOOLS = [
     name: "create_theme",
     description: (() => {
       const { seeds, colors } = seedSummary();
-      return `Make a theme file (the registry's format, for nsh.json "theme") from a few tokens, checked against the token names and kinds: unknown names and values of the wrong kind are errors. Seeds move everything: ${seeds.join(", ")}; semantic colors: ${colors.join(", ")}; text tiers (text-sm, ...) and component tokens too. A color is one value or { light, dark }; a length is a number of points or a px / rem string. A color given without its -foreground gets a readable one.`;
+      return `Make a theme file (the registry's format, for nsh.json "theme") from a few tokens, or from a look of Theme Studio, checked against the token names and kinds: unknown names and values of the wrong kind are errors. Seeds move everything: ${seeds.join(", ")}; semantic colors: ${colors.join(", ")}; text tiers (text-sm, ...) and component tokens too. A color is one value or { light, dark }; a length is a number of points or a px / rem string. A color given without its -foreground gets a readable one.`;
     })(),
     inputSchema: {
       type: "object",
@@ -196,11 +196,12 @@ const TOOLS = [
           description: 'Token → value: { "primary": { "light": "#2563eb", "dark": "#60a5fa" }, "radius": 6, "control-height": 28 }',
           additionalProperties: true,
         },
-        style: { type: "string", description: "A style of the registry to start from: shapes and sizes (compact), or a whole look (nsh)" },
+        style: { type: "string", description: "A style of the registry to start from: shapes and sizes (market, soft, crisp, sharp, editorial, compact), or a whole look (nsh)" },
         preset: { type: "string", description: "A color theme of the registry to start from (violet), over the style" },
+        look: { type: "string", description: "A look made in Theme Studio (https://ui.nsh.dev/customize), as its code (a3Hv) or its link, to start from in place of style and preset; alone, it makes the whole file" },
         name: { type: "string", description: "The theme's name" },
       },
-      required: ["tokens"],
+      // `tokens` or `look`, which createTheme checks: some clients refuse a schema with `anyOf` at its top.
       additionalProperties: false,
     },
     run: createTheme,

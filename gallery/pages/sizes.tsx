@@ -36,7 +36,7 @@ export function SizesPage() {
     <Page
       eyebrow="Foundation"
       title="Radius and sizes"
-      description="The radius, control-height, control-height-touch, spacing and text-control seeds, and what derives from them. The values are this theme's; change a seed on the Customize page and they follow."
+      description="The radius, control-height, control-height-touch, spacing and text-control seeds, and what derives from them. The values are this theme's; change a seed in Theme Studio and they follow."
     >
       <Section title="Radii" description="Five radii from one seed, xs to xl. Badges and switches are pills whatever the seed. Nested surfaces step down a radius, so their corners stay concentric.">
         <View class="flex-row flex-wrap gap-4">

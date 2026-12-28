@@ -1,12 +1,12 @@
 ---
 // The site's header, as the gallery's draws it: the brand, "NSH / UI"
 // (the mark and "NSH" lead to nsh.dev; "UI" opens the family's
-// menu) and the link to the components' overview, then the theme, the appearance and
+// menu) and the links to the components' overview and Theme Studio, then the theme, the appearance and
 // GitHub. Its menus are HTML popovers (`popover`), placed under their buttons
 // by `site.ts`.
 import { BASE, NSH_SITE, REPOSITORY, SITE_TITLE as PRODUCT, STAGE, href } from '../lib/site';
 import { github, icon } from '../lib/icons';
-import { swatches } from '../lib/theme-css';
+import { densities, tiles } from '../lib/theme-css';
 
 const logo = (size: number) => `
   <img class="logo logo--light" src="${BASE}brand/nsh-logo-light.svg" width="${size}" height="${size}" alt="" />
@@ -43,6 +43,7 @@ const appearances = [
       </div>
       <span class="stage-badge wide-only">{STAGE}</span>
       <a class="nav-link wide-only" href={href('components')}>Components</a>
+      <a class="nav-link nav-link--studio wide-only" href={href('customize')}>Theme Studio</a>
     </div>
 
     <div class="site-header__end">
@@ -52,40 +53,29 @@ const appearances = [
         <Fragment set:html={icon('chevronDown', 14, 'faint wide-only')} />
       </button>
       <div id="theme-menu" popover class="menu menu--theme">
-        <div class="menu__head">
-          <b>Theme</b>
-          <span>Recolors every demo on the site, in light and dark.</span>
-        </div>
-        <div class="menu__section">
-          <span class="menu__label">Color</span>
-          <div class="swatches swatches--spread" role="radiogroup" aria-label="Color preset">
-            {swatches().map((s) => (
-              <button class="swatch" role="radio" data-preset-choice={s.id} aria-label={s.label} style={`--sw-light:${s.light};--sw-dark:${s.dark}`}>
-                <span class="swatch__ring"><span class="swatch__fill"></span></span>
-                <span class="swatch__name">{s.label}</span>
+        <div class="tiles">
+          <div class="tiles__presets" role="radiogroup" aria-label="Preset">
+            {tiles().map((t) => (
+              <button class="tile" role="radio" data-preset-choice={t.id} aria-label={t.label} style={t.style}>
+                <span class="tile__ring"><span class="tile__page"><span class="tile__card"><b>Aa</b><i></i></span></span></span>
+                <span class="tile__name">{t.label}</span>
               </button>
             ))}
           </div>
+          <a class="tile tile--custom" data-custom-tile href={href('customize')} aria-label="Customize in Theme Studio">
+            <span class="tile__ring"><span class="tile__page">
+              <span class="tile__card"><b>Aa</b><i></i></span>
+              <Fragment set:html={icon('sliders', 18, 'tile__icon')} />
+            </span></span>
+            <span class="tile__name">Customize</span>
+          </a>
         </div>
-        <div class="menu__section">
-          <span class="menu__label">Density</span>
-          <div class="densities" role="radiogroup" aria-label="Density">
-            {[{ id: 'default', label: 'Default', gap: 5, bar: 5 }, { id: 'compact', label: 'Compact', gap: 2.5, bar: 4 }].map((d) => (
-              <button class="density" role="radio" data-density-choice={d.id} aria-label={d.label}>
-                <span class="density__ring">
-                  <span class="density__tile" style={`gap:${d.gap}px`}>
-                    {[1, 0.7, 0.85].map((w, i) => <i style={`height:${d.bar}px;width:${w * 100}%`} class={i === 0 ? 'on' : ''}></i>)}
-                  </span>
-                </span>
-                <span class="swatch__name">{d.label}</span>
-              </button>
-            ))}
+        <div class="menu__row">
+          <span>Density</span>
+          <div class="segmented segmented--text" role="radiogroup" aria-label="Density">
+            {densities.map((d) => <button role="radio" data-density-choice={d.id}>{d.label}</button>)}
           </div>
         </div>
-        <a class="menu__foot" href={href('customize')}>
-          <span>Every token, in the theme studio</span>
-          <Fragment set:html={icon('arrowRight', 14)} />
-        </a>
       </div>
 
       <div class="segmented wide-only" role="radiogroup" aria-label="Appearance">

@@ -206,7 +206,7 @@ export async function startBackdrop(stage: HTMLElement, onPointer?: (p: { x: num
     to = next;
     mixStart = now;
     schedule();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-preset', 'data-appearance'] });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-preset', 'data-appearance'] });
 
   // The hand, from the page and from the demo's frame over the stage: the
   // pointer moving, or a finger dragging (its touches; the page still scrolls).

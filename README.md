@@ -115,7 +115,7 @@ to the release the app uses (`#v0.2.0`), or the commit:
 | `get_tokens`, `get_rules` | A component's tokens, a preset theme file or how theming works; the skill's rules |
 | `check_usage` | Reads TSX, Rust or a theme file and reports, by line, every component, prop, event, value and token name the specs do not define, with the closest one they do |
 | `add_to_project` | The edits that make an app depend on the library at the served release, from crates.io, or else at the served commit (`nsh.json` for TSX, `Cargo.toml` for Rust); `apply` writes them |
-| `create_theme` | A theme file from a few tokens (seeds, colors, type, component tokens), checked against their names and kinds |
+| `create_theme` | A theme file from a look of [Theme Studio](https://ui.nsh.dev/customize) (its code or link), a few tokens (seeds, colors, type, component tokens), or both, checked against their names and kinds |
 
 When the app's `Cargo.lock` or `nsh.lock` pins another commit than the docs served, every result says so, with the
 `npx` line that serves the matching docs. For agents that read the web,
@@ -142,8 +142,9 @@ view, for Rust components that wrap these); `class` and `style` reach a single i
 the tier below, so hover, press and focus states follow a changed color.
 
 The default look is neutral. The library's other styles are items of a registry in shadcn's format: styles (`nsh`, the
-look of nsh.dev, and `compact`) and color themes (`longbridge`, `violet`, `blue`), which go together in any pairing. An
-item is a theme file, so an app takes one by saving it:
+look of nsh.dev, `market`, `soft`, `crisp`, `sharp`, `editorial` and `compact`) and color themes (`longbridge`, `violet`,
+`blue`, `paper`), which go together in any pairing. [Theme Studio](https://ui.nsh.dev/customize) puts one together
+choice by choice and gives you the file. An item is a theme file too, so an app takes one by saving it:
 
 ```sh
 curl -o theme.json https://ui.nsh.dev/r/nsh.json

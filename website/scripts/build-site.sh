@@ -39,6 +39,7 @@ echo "› website (astro build)"
 cp -R "$tmp/astro"/. "$out"/
 
 echo "› registry"
+(cd "$website" && bun scripts/registry.ts --check)
 mkdir -p "$out/r"
 cp "$repo"/registry/*.json "$out/r/"
 

@@ -19,7 +19,7 @@ import { channel } from "./sync";
 import { HeroDemo } from "./ui/hero-demo";
 import { InviteCard } from "./ui/sample";
 import { keyboardUsed } from "./ui/screen";
-import { knobs, WorkspaceCard } from "./ui/token-demo";
+import { EvenScope, knobs, WorkspaceCard } from "./ui/token-demo";
 
 export type EmbedName = "hero" | "tokens" | "sample";
 
@@ -105,7 +105,7 @@ export function Embed(props: { name: EmbedName; page: string }) {
             }}
           >
             <View style={{ width: width() >= 480 ? 380 : "100%" }}>
-              <InviteCard class="shadow-lg" />
+              <EvenScope>{() => <InviteCard class="shadow-lg" />}</EvenScope>
             </View>
           </View>
         )}

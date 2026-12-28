@@ -1,14 +1,16 @@
 // The gallery's theme pickers, one visual language wherever the theme is
 // chosen (the header's Theme popover, the home page's stage, the theme
-// studio): presets as solid round swatches of the preset's primary (a
-// hairline inside, a faint top light) and densities as small tiles drawing
-// rows at their spacing. The chosen one wears a ring set off from it by a
-// gap.
+// studio): presets as tiles drawn in their own look (on the stage's glass, as
+// round swatches of their primary), the chosen one in a ring set off from it
+// by a gap, and the densities as a segmented control. The website's header
+// draws the same (`website/src/components/Header.astro`).
 
 import { Text, View, type JSX } from "nsh";
-import { colorPreset, colorPresets, densityPreset, densityPresets, presetPrimary, scheme } from "../theme";
-import { site } from "./site";
-import { focusRing } from "./site-ui";
+import { SlidersHorizontal } from "nsh-icon-lucide";
+import { choosePreset, colorPreset, colorPresets, customTile, densityPreset, densityPresets, isCustom, presetPrimary, presetTile, scheme } from "../theme";
+import { Glyph } from "./icons";
+import { SYSTEM, site } from "./site";
+import { focusRing, ink, Segmented } from "./site-ui";
 
 /** Where a picker sits: on the page's surfaces, or on the stage's colored glass. */
 export type PickerTone = "surface" | "stage";
@@ -52,22 +54,21 @@ export function PresetSwatch(props: { id: string; size?: number; tone?: PickerTo
 }
 
 /**
- * The color presets as swatches. `labels`: each name under its swatch
- * (otherwise the caller names the chosen one). `size`: the swatch's side.
- * `gap`: the space between them, or `spread` to share out the row's width.
+ * The presets as small round swatches of their primary, on the stage. `size`: a
+ * swatch's side. `gap`: the space between them.
  */
-export function PresetSwatches(props: { tone?: PickerTone; size?: number; labels?: boolean; gap?: number; spread?: boolean }) {
+export function PresetSwatches(props: { tone?: PickerTone; size?: number; gap?: number }) {
   const tone = props.tone ?? "surface";
   const size = props.size ?? 28;
   return (
     <View
-      class={props.spread ? "flex-row justify-between" : "flex-row"}
-      style={props.spread ? undefined : { gap: props.gap ?? 10 }}
+      class="flex-row"
+      style={{ gap: props.gap ?? 10 }}
       role="radiogroup"
-      accessibilityLabel="Color preset"
+      accessibilityLabel="Preset"
     >
       {colorPresets.map((p) => {
-        const on = () => colorPreset() === p.id;
+        const on = () => colorPreset() === p.id && !isCustom();
         return (
           <View
             class={`items-center gap-2 rounded-lg ${focusRing}`}
@@ -75,22 +76,11 @@ export function PresetSwatches(props: { tone?: PickerTone; size?: number; labels
             role="radio"
             accessibilityState={{ checked: on() }}
             accessibilityLabel={p.label}
-            onPress={() => colorPreset.set(p.id)}
+            onPress={() => choosePreset(p.id)}
           >
             <Ring on={on()} tone={tone} radius={size / 2}>
               <PresetSwatch id={p.id} size={size} tone={tone} />
             </Ring>
-            <If when={props.labels}>
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: on() ? "550" : "400",
-                  color: tone === "stage" ? (on() ? "#ffffff" : "#ffffffa6") : on() ? site().ink : site().muted,
-                }}
-              >
-                {p.label}
-              </Text>
-            </If>
           </View>
         );
       })}
@@ -98,62 +88,125 @@ export function PresetSwatches(props: { tone?: PickerTone; size?: number; labels
   );
 }
 
-/** The chosen color preset's name. */
-export const presetLabel = () => colorPresets.find((p) => p.id === colorPreset())?.label ?? "";
+const TILE = 66;
+
+/** A tile's face, `children` on it, with a hairline over them. */
+function Face(props: { background: string; children?: JSX.Element }) {
+  return (
+    <View class="overflow-hidden" style={{ height: TILE, borderRadius: 10, backgroundColor: props.background }}>
+      {props.children}
+      <View class="absolute inset-0" style={{ borderRadius: 10, borderWidth: 1, borderColor: scheme() === "dark" ? "#ffffff2e" : "#00000026" }} />
+    </View>
+  );
+}
+
+/** A look in small: the corner of a card on its page, with its letters and its button, large enough for the corners and the type to tell. */
+function LookFace(props: { look: ReturnType<typeof presetTile> }) {
+  const t = () => props.look;
+  return (
+    <Face background={t().background}>
+      <View
+        class="absolute"
+        style={{
+          left: 11,
+          top: 11,
+          right: -20,
+          bottom: -20,
+          paddingLeft: 9,
+          paddingTop: 6,
+          gap: 5,
+          borderRadius: t().cardRadius,
+          backgroundColor: t().card,
+          borderWidth: 1,
+          borderColor: t().cardBorder,
+          boxShadow: t().shadow ? "0 1px 4px #00000024" : undefined,
+        }}
+      >
+        <Text style={{ fontFamily: t().font ?? SYSTEM, fontSize: 18, lineHeight: 21, fontWeight: "600", letterSpacing: -0.36, color: t().foreground }}>Aa</Text>
+        <View style={{ width: 34, height: 13, borderRadius: t().buttonRadius, backgroundColor: t().primary }} />
+      </View>
+    </Face>
+  );
+}
+
+function TileName(props: { on: boolean; children: string }) {
+  return (
+    <Text class="text-center" style={{ fontFamily: SYSTEM, fontSize: 12.5, lineHeight: 17, fontWeight: props.on ? "600" : "450", color: props.on ? site().ink : `${site().ink}c7` }}>
+      {props.children}
+    </Text>
+  );
+}
+
+/**
+ * The presets as tiles, four in a row over `width`, each drawn in its own look with its name under it. The eighth place
+ * is the visitor's own look while there is one; with `onCustomize` it is always there, and leads to the theme studio.
+ */
+export function PresetTiles(props: { width: number; onCustomize?: () => void }) {
+  const gap = 8;
+  const width = Math.floor((props.width - gap * 3) / 4);
+  return (
+    <View>
+      <View class="flex-row flex-wrap" style={{ columnGap: gap, rowGap: 14 }} role="radiogroup" accessibilityLabel="Preset">
+        {colorPresets.map((p) => {
+          const on = () => colorPreset() === p.id && !isCustom();
+          return (
+            <View
+              class={`gap-1.5 rounded-lg ${focusRing}`}
+              style={{ width, cursor: "default" }}
+              role="radio"
+              accessibilityState={{ checked: on() }}
+              accessibilityLabel={p.label}
+              onPress={() => choosePreset(p.id)}
+            >
+              <Ring on={on()} tone="surface" radius={10}>
+                <LookFace look={presetTile(p.id)} />
+              </Ring>
+              <TileName on={on()}>{p.label}</TileName>
+            </View>
+          );
+        })}
+      </View>
+      <If when={isCustom() || props.onCustomize}>
+        <View
+          class={`absolute bottom-0 gap-1.5 rounded-lg ${focusRing}`}
+          style={{ left: (width + gap) * 3, width, cursor: props.onCustomize ? "pointer" : "default" }}
+          role={props.onCustomize ? "link" : undefined}
+          accessibilityLabel={props.onCustomize ? "Open Theme Studio" : undefined}
+          onPress={props.onCustomize}
+        >
+          <Ring on={isCustom()} tone="surface" radius={10}>
+            {isCustom() ? (
+              <LookFace look={customTile()} />
+            ) : (
+              <Face background={site().raised}>
+                <View class="flex-1 items-center justify-center">
+                  <Glyph icon={SlidersHorizontal} size={18} class={ink(site().muted)} />
+                </View>
+              </Face>
+            )}
+          </Ring>
+          <TileName on={isCustom()}>{isCustom() ? "Custom" : "Customize"}</TileName>
+        </View>
+      </If>
+    </View>
+  );
+}
+
+/** The chosen preset's name, or that the look is one of the visitor's own. */
+export const presetLabel = () => (isCustom() ? "Custom" : (colorPresets.find((p) => p.id === colorPreset())?.label ?? ""));
 
 /** The chosen density's name. */
 export const densityLabel = () => densityPresets.find((p) => p.id === densityPreset())?.label ?? "";
 
-const rows: Record<string, { gap: number; bar: number }> = {
-  default: { gap: 5, bar: 5 },
-  compact: { gap: 2.5, bar: 4 },
-};
-
-/** The densities as tiles, each drawing three rows at its spacing, with its name under it. */
-export function DensityTiles(props: { width?: number; labels?: boolean }) {
-  const width = props.width ?? 64;
+/** The densities, one beside the other. */
+export function DensitySwitch() {
   return (
-    <View class="flex-row gap-3" role="radiogroup" accessibilityLabel="Density">
-      {densityPresets.map((p) => {
-        const on = () => densityPreset() === p.id;
-        const r = rows[p.id] ?? rows.default;
-        return (
-          <View
-            class={`items-center gap-2 rounded-lg ${focusRing}`}
-            style={{ cursor: "default" }}
-            role="radio"
-            accessibilityState={{ checked: on() }}
-            accessibilityLabel={p.label}
-            onPress={() => densityPreset.set(p.id)}
-          >
-            <Ring on={on()} tone="surface" radius={8}>
-              <View
-                class="justify-center rounded-lg px-2.5"
-                style={{
-                  width,
-                  height: 40,
-                  gap: r.gap,
-                  backgroundColor: site().card,
-                  borderWidth: 1,
-                  borderColor: site().border,
-                }}
-              >
-                {[1, 0.7, 0.85].map((w, i) => (
-                  <View
-                    class={`rounded-full ${i === 0 ? "bg-primary" : ""}`}
-                    style={{ height: r.bar, width: `${w * 100}%`, backgroundColor: i === 0 ? undefined : site().input }}
-                  />
-                ))}
-              </View>
-            </Ring>
-            <If when={props.labels !== false}>
-              <Text style={{ fontSize: 12, fontWeight: on() ? "550" : "400", color: on() ? site().ink : site().muted }}>
-                {p.label}
-              </Text>
-            </If>
-          </View>
-        );
-      })}
-    </View>
+    <Segmented
+      accessibilityLabel="Density"
+      segments={densityPresets.map((p) => ({ value: p.id, label: p.label }))}
+      value={densityPreset()}
+      onChange={(id) => densityPreset.set(id)}
+      size={24}
+    />
   );
 }

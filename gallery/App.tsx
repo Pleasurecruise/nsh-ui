@@ -8,7 +8,7 @@ import { Embed, embedOf, launchAddress } from "./embed";
 import { followPage, framed, frameDrawn, goFromFrame, hostPreview, restoreViewport } from "./preview";
 import { handNavigation, launchParams, navigate, route, startRouter } from "./router";
 import { restoreTheme, shareTheme } from "./sync";
-import { type Appearance, appearance, colorPreset, colorPresets, densityPreset, followTheme } from "./theme";
+import { type Appearance, appearance, choosePreset, colorPresets, densityPreset, followTheme, openLook } from "./theme";
 import { Shell } from "./ui/shell";
 
 // On the web: the theme chosen earlier on the site, then the address, which
@@ -20,7 +20,9 @@ restoreTheme();
 if (!embed) startRouter(pages.map((p) => p.id), launchAddress());
 restoreViewport();
 // An address may name a preset the library no longer has: the theme stays as it was.
-if (colorPresets.some((p) => p.id === launchParams.preset)) colorPreset.set(launchParams.preset);
+if (colorPresets.some((p) => p.id === launchParams.preset)) choosePreset(launchParams.preset);
+// A look made in the theme studio (`?look=a3Hv`).
+if (launchParams.look) openLook(launchParams.look);
 if (launchParams.density) densityPreset.set(launchParams.density);
 if (launchParams.appearance) appearance.set(launchParams.appearance as Appearance);
 

@@ -105,6 +105,15 @@ export function startRouter(pageIds: string[], url: string | null) {
   if (old) UrlScheme.setUrl(urlOf(id, old.query || at.query), { history: "replace" });
 }
 
+/** The address of the theme studio showing the look `code`: on this site, or on the library's own from a native app. */
+export const lookUrl = (code: string) =>
+  origin ? urlOf("customize", `?look=${code}`) : `https://ui.nsh.dev/customize?look=${code}`;
+
+/** Keeps the look `code` in the studio's address while it is open (the web only), over the current entry. */
+export function showLook(code: string) {
+  if (UrlScheme.url() && route() === "customize") UrlScheme.setUrl(lookUrl(code), { history: "replace" });
+}
+
 /** Shows page `id`, as a new entry of the browser's history. */
 export function navigate(id: string) {
   if (follow) return follow(id);

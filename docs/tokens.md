@@ -576,15 +576,30 @@ An item is of one of two types, and a color theme goes over a style, so any styl
 
 | `type` | Sets | Items |
 |---|---|---|
-| `registry:style` | Shape and size: lengths and numbers, in `cssVars.theme`. A whole look also brings its colors, in `cssVars.light` and `cssVars.dark` | `nsh`, `compact` |
-| `registry:theme` | Colors, in `cssVars.light` and `cssVars.dark`, the same tokens in both | `longbridge`, `violet`, `blue` |
+| `registry:style` | Shape and size: lengths and numbers, in `cssVars.theme`. A style may also say how its parts take the colors, or bring colors of its own, in `cssVars.light` and `cssVars.dark` | `nsh`, `market`, `soft`, `crisp`, `sharp`, `editorial`, `compact` |
+| `registry:theme` | Colors, in `cssVars.light` and `cssVars.dark`, the same tokens in both | `longbridge`, `violet`, `blue`, `paper` |
 
 With neither, an app has the library's defaults: the default sizes and the `neutral` palette (black on white). `nsh` is
 the look of [nsh.dev](https://nsh.dev), complete in one file: capsule buttons, flat fields, green-gray surfaces.
-With a color theme over it, it keeps its shapes and its surfaces, in that theme's primary. A color
-theme sets the primary color, the text on it, their sidebar counterparts and the charts; an app tunes the rest with its
-own tokens.
+With a color theme over it, it keeps its shapes, in that theme's colors. A color
+theme sets every surface, text and line in grays of its own hue, the primary color with the text on it, the focus ring,
+the sidebar's counterparts and the charts; an app tunes the rest with its own tokens.
 
+The styles, each a character of its own: `nsh` (nsh.dev's: large gray panels without an edge, capsules, green kept for
+what matters), `market` (white panels with a thin edge and no shadow, what is selected in solid ink), `soft` (filled
+fields, capsule buttons, large corners), `crisp` (floating cards, secondary controls washed in the primary color),
+`sharp` (no round corner, no shadow), `editorial` (wide margins, large titles, outlines in ink). Theme Studio's
+presets pair them: NSH is `nsh` alone, Longbridge `market` with `longbridge`, the look of longbridge.com, Violet `soft`
+with `violet`, Blue `crisp` with `blue`, Paper `editorial` with `paper` and a serif, Mono `sharp` in a monospaced font.
+A style uses the tokens every look has: what they cannot draw is left out, and no token is added for one style.
+
+- **Making one.** [Theme Studio](https://ui.nsh.dev/customize) puts a look together from independent choices (style,
+  base color, accent, charts, font, radius, buttons, fields, depth, menu highlight), alone or by a shuffle that keeps
+  what is locked, and gives it as one theme file or as a link (`?look=<code>`), from which the MCP server's
+  `create_theme` (`look`) makes the same file. A code holds the choices and the density, not the tokens edited one by
+  one: the file has those. The choices are data in `gallery/create.ts`; a new option goes at its list's end and a new
+  choice at the code's end, as a code holds positions. The color themes and `mcp/look.mjs` are written from them by
+  `bun scripts/registry.ts` in `website/`, whose build fails while they differ.
 - **Where they are.** `registry/<name>.json`, listed in `registry/registry.json`. The website serves both, at
   `https://ui.nsh.dev/r/<name>.json` and `r/registry.json`.
 - **Using one.** NSH reads an item as it reads any theme file: save it in the app and name it in `nsh.json`'s `"theme"`.
@@ -592,7 +607,7 @@ own tokens.
   (`style`, `preset`), with the app's own tokens over them.
 - **Order.** The defaults, then the style, the color theme, and the app's own tokens; a `ThemeScope` is over them all.
 - **Adding one.** Write `registry/<name>.json` and its entry in `registry.json` (`cargo test --test tokens` holds the
-  two together), and add it to the pickers (`gallery/theme.ts`, `website/src/lib/theme-css.ts`). Where a style needs a
+  two together), and add it to the studio (`gallery/create.ts`), which the gallery's and the website's pickers read. Where a style needs a
   look no token reaches, add the token, with the look as it is for its default; a component never asks which style it is
   drawn in. A host convention (above) is the host's to set, not a style's.
 - **Another registry.** Anyone can serve items of this format from their own address. An app takes one the same way: the

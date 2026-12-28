@@ -84,7 +84,7 @@ export const catalog: PageGroup[] = [
     pages: [
       { id: "home", label: "Home", page: HomePage, wide: true },
       { id: "components", label: "Components", page: ComponentsPage, wide: true },
-      { id: "customize", label: "Customize", page: CustomizePage, wide: true },
+      { id: "customize", label: "Theme Studio", page: CustomizePage, wide: true },
       { id: "skill", label: "Agent skill", page: SkillPage },
     ],
   },
