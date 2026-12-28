@@ -23,7 +23,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsUpDown } from
 import { catalog, componentPages, type PageEntry, pageById } from "../catalog";
 import { navigate, route, solo } from "../router";
 import { appearance, type Appearance, chooseAppearance, colorPreset, cssColor, numberOf } from "../theme";
-import { Brand, Logo, PRODUCT } from "./brand";
+import { Brand, Logo, PRODUCT, StageBadge } from "./brand";
 import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
 import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, SIDEBAR_WIDTH, tiny } from "./screen";
@@ -311,6 +311,10 @@ function Header(props: { onMenu: () => void }) {
         </If>
         <BrandMenu />
         <If when={!narrow()}>
+          {/* On macOS the window's buttons take its room below the sidebar's width. */}
+          <If when={!(macos && compact())}>
+            <StageBadge />
+          </If>
           <ComponentsLink />
         </If>
       </View>

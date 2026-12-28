@@ -6,6 +6,8 @@ import library from '../../../package.json';
 export const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
 export const SITE_TITLE = 'NSH UI';
+/** The library's stage, marked in the header and the footer (the gallery's: `STAGE` in `gallery/ui/brand.tsx`). */
+export const STAGE = 'Pre-alpha';
 export const SITE_DESCRIPTION =
   'NSH’s official UI library: components and design tokens for apps in TSX or Rust. One theme file restyles every one of them.';
 export const REPOSITORY = 'https://github.com/native-shell/nsh-ui';

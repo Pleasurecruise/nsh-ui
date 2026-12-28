@@ -8,6 +8,10 @@ Rust implementation for TSX and Rust apps.
 Every look is a design token, so one theme file restyles every component. The default is neutral, black on white;
 the [style registry](#customize) has others to start from, the Longbridge colors among them, each optional.
 
+> [!WARNING]
+> **Pre-alpha.** nsh-ui is at an early stage: expect rough edges, and changes to its components, tokens and looks from
+> one release line to the next. [NSH versions](#nsh-versions) says how to stay on a line.
+
 See every component, and make a theme, in the [gallery](https://ui.nsh.dev/).
 
 ## Install

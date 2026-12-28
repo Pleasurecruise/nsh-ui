@@ -43,3 +43,19 @@ export function Brand(props: { scale?: number; dark?: boolean; name?: boolean })
 
 /** The product's name, the second half of the header's brand. */
 export const PRODUCT = "NSH UI";
+
+/** The library's stage, marked in the header and the home page's footer (the site's: `STAGE` in `website/src/lib/site.ts`). */
+export const STAGE = "Pre-alpha";
+
+/** The stage as the header shows it, after the product's name. */
+export function StageBadge() {
+  const s = () => sites[scheme()];
+  return (
+    <View
+      class="flex-row items-center"
+      style={{ height: 20, paddingHorizontal: 7, borderWidth: 1, borderColor: s().border, borderRadius: 10 }}
+    >
+      <Text style={{ color: s().muted, fontSize: 11, fontWeight: "500" }}>{STAGE}</Text>
+    </View>
+  );
+}
