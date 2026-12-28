@@ -1,22 +1,26 @@
-// The theme studio: a control panel (presets, density, the seeds, every
-// semantic color, the file's copy and reset) beside a live preview on the
-// stage, then the theme file with how to use it, then ThemeScope. Wide
+// The theme studio: a control panel (the presets, the choices a look is made
+// of, the density; under "Fine-tune", the seeds and every token) beside the
+// library's components as an app would use them, then the theme file with how
+// to use it, then ThemeScope. The look is in the address, so it can be shared. Wide
 // windows keep the panel in place while the preview scrolls; narrow ones
 // stack them.
 
-import { Clipboard, computed, Scroll, signal, Text, View, windowSize, type JSX } from "nsh";
+import { Clipboard, computed, effect, Scroll, signal, Text, View, windowSize, type JSX } from "nsh";
 import { Badge, Button, Input, Separator, Slider, Tabs, TabsList, TabsTrigger, ThemeScope } from "nsh-ui";
 import { ChevronDown, ChevronRight, FileText } from "nsh-icon-lucide";
 import {
   appearance,
   colorGroups,
   cssColor,
+  choices,
   editCount,
   fontTokens,
   formatValue,
   foundationTokens,
   hostTokens,
+  isCustom,
   isEdited,
+  lookCode,
   numberOf,
   resetAll,
   resetToken,
@@ -31,17 +35,18 @@ import {
 import { ColorEdit } from "../ui/color-edit";
 import { framed, previewing } from "../preview";
 import { Glyph, RotateCcw } from "../ui/icons";
-import { NotificationsCard, PlanCard } from "../ui/showcase";
+import { LookActions, LookPanel } from "../ui/look-panel";
+import { showLook } from "../router";
+import { NotificationsCard, PlanCard, Showcase } from "../ui/showcase";
 import { Code as Source } from "../ui/code";
 import { PhonePane, ViewportSwitch } from "../ui/phone";
 import { PhoneStudio } from "../ui/phone-studio";
 import { SWITCH_RISE } from "../ui/screen";
-import { DISPLAY, gutter, site } from "../ui/site";
+import { DISPLAY, gutter, site, SYSTEM } from "../ui/site";
 import { cardStyle, focusRing, ink, Kicker } from "../ui/site-ui";
-import { Stage } from "../ui/stage";
 import { NumberEdit } from "../ui/tokens";
+import { DensitySwitch, presetLabel, PresetTiles } from "../ui/theme-picker";
 import { arrive, GLIDE, switchKey } from "../ui/viewport-motion";
-import { densityLabel, DensityTiles, presetLabel, PresetSwatches } from "../ui/theme-picker";
 
 /** The colors a scope demo sets: a blue brand and square corners. */
 const brandScope = {
@@ -75,7 +80,17 @@ async function copyTheme() {
   setTimeout(() => copied.set(false), 1600);
 }
 
-const changes = () => (editCount() === 0 ? "No changes" : `${editCount()} ${editCount() === 1 ? "change" : "changes"}`);
+const lineCopied = signal(false);
+/** What the visitor hands a coding agent that has the library's MCP server. */
+const agentLine = () => `create_theme look: "${lookCode()}"`;
+
+async function copyLine() {
+  await Clipboard.writeText(agentLine());
+  lineCopied.set(true);
+  setTimeout(() => lineCopied.set(false), 1600);
+}
+
+const changes = () => (editCount() === 0 ? (isCustom() ? "Custom look" : "No changes") : `${editCount()} ${editCount() === 1 ? "change" : "changes"}`);
 
 function CopyButton(props: { size?: "sm" | "md"; class?: string }) {
   return (
@@ -410,17 +425,47 @@ const openGroups = signal<string[]>([]);
 const toggleGroup = (title: string) =>
   openGroups.set(openGroups().includes(title) ? openGroups().filter((t) => t !== title) : [...openGroups(), title]);
 
-/** The controls, in sections: the file, the preset, the density, the seeds, the colors. */
+const tuning = signal(false);
+
+/** The controls, in sections: the presets, the look's choices, the density, the file, and the tokens one by one. */
 function PanelBody() {
   return (
     <>
+      <PanelSection title="Preset" aside={<Text class="text-xs" style={{ fontFamily: SYSTEM, color: site().muted }}>{presetLabel()}</Text>}>
+        <PresetTiles width={PANEL - 49} />
+      </PanelSection>
+      <PanelSection
+        title="Look"
+        aside={<LookActions />}
+        note={editCount() > 0 ? `The link leaves out the ${editCount() === 1 ? "token" : `${editCount()} tokens`} you edited one by one. Copy the theme to keep them.` : undefined}
+      >
+        <LookPanel />
+      </PanelSection>
+      <PanelSection title="Density" aside={<DensitySwitch />} />
       <FileBar />
-      <PanelSection title="Preset" aside={<Text class="text-xs" style={{ color: site().muted }}>{presetLabel()}</Text>}>
-        <PresetSwatches spread />
-      </PanelSection>
-      <PanelSection title="Density" aside={<Text class="text-xs" style={{ color: site().muted }}>{densityLabel()}</Text>}>
-        <DensityTiles width={72} />
-      </PanelSection>
+      <View
+        class={`h-12 flex-row items-center gap-2 px-6 ${focusRing}`}
+        style={{ cursor: "default" }}
+        hoverStyle={{ backgroundColor: site().hover }}
+        role="button"
+        accessibilityLabel="Fine-tune"
+        accessibilityState={{ expanded: tuning() }}
+        onPress={() => tuning.set(!tuning())}
+      >
+        <Text class="flex-1" style={{ fontFamily: SYSTEM, color: site().ink, fontSize: 13.5, fontWeight: "550" }}>Fine-tune every token</Text>
+        <Glyph icon={tuning() ? ChevronDown : ChevronRight} size={14} class={ink(site().muted)} />
+      </View>
+      <If when={tuning()}>
+        <TokenSections />
+      </If>
+    </>
+  );
+}
+
+/** The tokens one by one, over the look: the seeds, the type, the foundation, a host's conventions, the colors. */
+function TokenSections() {
+  return (
+    <>
       <PanelSection title="Seeds" note="Each one moves every component in proportion.">
         <Seeds />
       </PanelSection>
@@ -469,33 +514,34 @@ function Heading(props: { eyebrow: string; title: string; lead: string; size?: n
 }
 
 function Intro() {
-  const size = () => (phone() ? 38 : 56);
+  const size = () => (phone() ? 32 : 40);
   return (
-    <View class="gap-5" style={arrive({ rise: 0 })}>
-      <Kicker>Theme studio</Kicker>
+    <View class="gap-3" style={arrive({ rise: 0 })}>
       <Text
-        style={{ fontFamily: DISPLAY, color: site().ink, fontSize: size(), lineHeight: Math.round(size() * 1.06), fontWeight: "650", letterSpacing: -size() * 0.032 }}
+        style={{ fontFamily: DISPLAY, color: site().ink, fontSize: size(), lineHeight: Math.round(size() * 1.1), fontWeight: "650", letterSpacing: -size() * 0.03 }}
       >
         Make it yours.
       </Text>
-      <Text style={{ color: site().muted, fontSize: phone() ? 16 : 17, lineHeight: phone() ? 25 : 27, maxWidth: 560 }}>
-        Start from a preset, move the seeds, recolor any role. The preview is the library itself, so what you see here
-        is what your app gets.
+      <Text style={{ fontFamily: SYSTEM, color: site().muted, fontSize: 15.5, lineHeight: 24, maxWidth: 600 }}>
+        Start from a preset, or choose the style, the colors and the details one by one. Everything below is the library
+        itself, so what you see is what your app gets.
       </Text>
     </View>
   );
 }
 
-/** The cards that stand on the stage under the window. */
-function StageCards(props: { width: number }) {
+/** The components in the look, on its own page: as many columns as fit. */
+function Wall() {
+  const columns = () => (mainWidth() >= 1020 ? 3 : mainWidth() >= 680 ? 2 : 1);
+  const pad = () => (phone() ? 12 : 24);
   return (
-    <View class={props.width >= 560 ? "flex-row items-start gap-5" : "gap-4"}>
-      <View class="flex-1 min-w-0">
-        <PlanCard />
-      </View>
-      <View class="flex-1 min-w-0">
-        <NotificationsCard />
-      </View>
+    <View
+      class="overflow-hidden bg-background"
+      style={{ borderRadius: 20, padding: pad(), boxShadow: `inset 0 0 0 1px ${site().border}` }}
+    >
+      {(() => (
+        <Showcase columns={columns()} />
+      ))()}
     </View>
   );
 }
@@ -572,7 +618,9 @@ function Export() {
         </View>
         <View class="gap-6" style={wide() ? { width: 320 } : undefined}>
           <Step n="01">
-            <Text class="text-sm leading-6" style={{ color: site().ink }}>Save the file beside your app's nsh.json.</Text>
+            <Text class="text-sm leading-6" style={{ color: site().ink }}>
+              {`Save the file beside your app's nsh.json.${choices().font === "figtree" ? " Figtree is not in it: ship the font with your app, or the system's shows." : ""}`}
+            </Text>
           </Step>
           <Step n="02">
             <Text class="text-sm leading-6" style={{ color: site().ink }}>
@@ -583,6 +631,16 @@ function Export() {
             </View>
           </Step>
           <Step n="03">
+            <Text class="text-sm leading-6" style={{ color: site().ink }}>
+              Or let your coding agent make the file: give it the look's code, for the create_theme tool of the library's MCP
+              server.
+            </Text>
+            <View class="flex-row items-center justify-between overflow-hidden py-1.5 pl-4 pr-1.5" style={{ ...frame(), borderRadius: 12, backgroundColor: site().code.bg }}>
+              <Text class="font-mono" style={{ color: site().ink, fontSize: 12 }}>{agentLine()}</Text>
+              <Button size="xs" variant="ghost" icon={lineCopied() ? "check" : "copy"} accessibilityLabel="Copy the line for your agent" onPress={copyLine} />
+            </View>
+          </Step>
+          <Step n="04">
             <Text class="text-sm leading-6" style={{ color: site().ink }}>
               Every component takes it, and what derives from a token follows. For one part of a screen, use a
               ThemeScope instead.
@@ -641,7 +699,7 @@ function PreviewColumn() {
   return (
     <View style={{ width: mainWidth(), gap: gap() }}>
       <View style={arrive({ rise: 24, delay: 80 })}>
-        <Stage width={mainWidth()} presets={false} below={<StageCards width={mainWidth()} />} />
+        <Wall />
       </View>
       <Export />
       <Scopes />
@@ -651,6 +709,7 @@ function PreviewColumn() {
 
 export function CustomizePage() {
   if (framed()) return <PhoneStudio />;
+  effect(() => showLook(lookCode()));
   return (
     <>
       {split() ? (
@@ -665,10 +724,10 @@ export function CustomizePage() {
             <PhonePane left={PANEL} alone />
           ) : (
             <Scroll class="flex-1" contentClass="items-center">
-              <View style={{ width: mainWidth(), paddingTop: 72, paddingBottom: 96, gap: 56 }}>
+              <View style={{ width: mainWidth(), paddingTop: 40, paddingBottom: 96, gap: 28 }}>
                 <Intro />
                 <PreviewColumn />
-                <View class="absolute right-0" style={{ top: 72 - SWITCH_RISE }} sharedElement={switchKey()} sharedTransition={GLIDE}>
+                <View class="absolute right-0" style={{ top: 40 - SWITCH_RISE }} sharedElement={switchKey()} sharedTransition={GLIDE}>
                   <ViewportSwitch />
                 </View>
               </View>

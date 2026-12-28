@@ -396,7 +396,7 @@ export function SkillPage() {
         <View class="flex-row flex-wrap gap-4">
           <Link title="The skill on GitHub" line="SKILL.md and its references, as installed." external onPress={() => openUrl(SKILL_SOURCE)} />
           <Link title="Components" line="Every component, with its variants, states and tokens." onPress={() => navigate(componentPages[0].id)} />
-          <Link title="Theme studio" line="Make the theme file your agent's app will read." onPress={() => navigate("customize")} />
+          <Link title="Theme Studio" line="Make the theme file your agent's app will read." onPress={() => navigate("customize")} />
           <Link title="skills.sh" line="Skills for coding agents, and the skills command." external onPress={() => openUrl(SKILLS_SITE)} />
         </View>
       </Section>

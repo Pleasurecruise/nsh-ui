@@ -17,7 +17,7 @@ import { INVITE_FILE, INVITE_SOURCE, InviteCard } from "../ui/sample";
 import { pageScroll } from "../ui/screen";
 import { DISPLAY, gutter, NSH_SITE, REPOSITORY, site, siteWidth } from "../ui/site";
 import { cardStyle, focusRing, ink, SiteButton } from "../ui/site-ui";
-import { TokenDemo } from "../ui/token-demo";
+import { EvenScope, TokenDemo } from "../ui/token-demo";
 import { about, kindColors, kinds, pageKind } from "../ui/kinds";
 import { cssColor } from "../theme";
 
@@ -191,7 +191,7 @@ function CodeAndResult() {
         }}
       >
         <View style={{ width: phone() ? "100%" : 380 }}>
-          <InviteCard class="shadow-lg" />
+          <EvenScope>{() => <InviteCard class="shadow-lg" />}</EvenScope>
         </View>
       </View>
     </View>
@@ -314,7 +314,7 @@ function Footer() {
         </View>
         <View class="flex-row flex-wrap" style={{ columnGap: 20, rowGap: 8, justifyContent: stacked() ? "flex-start" : "flex-end", maxWidth: 680 }}>
           <FooterLink label="Components" onPress={() => navigate("components")} />
-          <FooterLink label="Theme studio" onPress={() => navigate("customize")} />
+          <FooterLink label="Theme Studio" onPress={() => navigate("customize")} />
           <FooterLink label="Colors" onPress={() => navigate("colors")} />
           <FooterLink label="Agent skill" onPress={() => navigate("skill")} />
           <FooterLink label="Source code" onPress={() => openUrl(REPOSITORY)} />

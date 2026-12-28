@@ -466,7 +466,7 @@ too). `nsh/base` exports a `Slider` as well; an app using both renames one.
 
 ### The gallery's `Slider`
 
-The gallery's local `Slider` (`gallery/ui/controls.tsx`, the seed sliders of the Customize page) is `nsh/base`'s
+The gallery's local `Slider` (`gallery/ui/controls.tsx`, the seed sliders of Theme Studio) is `nsh/base`'s
 `Slider` with part classes of its own: it becomes this component with the same props (`value`, `min`, `max`, `step`,
 `onChange`, `accessibilityLabel`, `class`), and its part classes go. Two visible changes: the thumb is white in dark,
 where the gallery's is `bg-background`; the slider is 16 tall, where the gallery's track is 20.

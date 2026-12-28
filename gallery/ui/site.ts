@@ -21,6 +21,9 @@ export const site = () => sites[scheme()];
 /** The headlines' face, Figtree (shipped with the gallery, OFL), the system's sans after it. */
 export const DISPLAY = `${Figtree}, -apple-system, system-ui, sans-serif`;
 
+/** The site's own text: the system's sans, whatever font the theme shown has. */
+export const SYSTEM = '-apple-system, system-ui, "Segoe UI", sans-serif';
+
 /** The side margin: 16 on a phone, 24 above (nsh.dev's gutter). */
 export const gutter = () => (windowSize().width < 640 ? 16 : 24);
 

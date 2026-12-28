@@ -7,38 +7,28 @@
 // - the library's tokens the posters use (`themes/default.json`, then each
 //   preset's file in `registry/`) as `--ui-*`, per appearance and preset
 //   (`html[data-preset="…"]`).
-// - the nebula behind the hero (`backdrop.ts`), per preset
-//   (`nebula-colors.ts`) as `--nebula-0` to `--nebula-4`, the same in both
-//   appearances.
+// - the hero's, per preset: its light (`backdrop.ts`, `nebula-colors.ts`) as
+//   `--nebula-0` to `--nebula-4`, and its button and command as `--hero-*`.
+//   The hero is dark in both appearances, so they are too: the theme's dark
+//   values.
+//
+// A theme made in Theme Studio is no preset: the page writes the same
+// variables for it in the browser (`lookVars`, `client.ts`).
 
 import defaults from '../../../themes/default.json';
-import blue from '../../../registry/blue.json';
-import longbridge from '../../../registry/longbridge.json';
-import nsh from '../../../registry/nsh.json';
-import violet from '../../../registry/violet.json';
-import compact from '../../../registry/compact.json';
+import { type Choices, compose, densities, looks, merge, type ThemeFile, type Vars } from '../../../gallery/create';
 import { parseColor } from '../../../gallery/ui/color';
 import { sites } from '../../../gallery/ui/site-colors';
 import { nebulaColors } from './nebula-colors';
 
-type Vars = Record<string, string>;
-interface ThemeFile {
-  cssVars: { theme?: Vars; light?: Vars; dark?: Vars };
-}
+/** The presets, in the order the pickers show them (`gallery/create.ts`). */
+export const presets: { id: string; label: string; file: ThemeFile | null }[] = looks.map((l) => ({
+  id: l.id,
+  label: l.label,
+  file: l.id === 'neutral' ? null : { cssVars: compose(l.choices) },
+}));
 
-/** The presets, in the order the pickers show them (`gallery/theme.ts`). */
-export const presets: { id: string; label: string; file: ThemeFile | null }[] = [
-  { id: 'neutral', label: 'Neutral', file: null },
-  { id: 'nsh', label: 'NSH', file: nsh as ThemeFile },
-  { id: 'longbridge', label: 'Longbridge', file: longbridge as ThemeFile },
-  { id: 'violet', label: 'Violet', file: violet as ThemeFile },
-  { id: 'blue', label: 'Blue', file: blue as ThemeFile },
-];
-
-export const densities = [
-  { id: 'default', label: 'Default', file: null as ThemeFile | null },
-  { id: 'compact', label: 'Compact', file: compact as ThemeFile },
-];
+export { densities };
 
 /** The library's colors the posters draw with. */
 const COLORS = [
@@ -73,9 +63,56 @@ function libraryVars(scheme: 'light' | 'dark', file: ThemeFile | null): Vars {
   return out;
 }
 
-function nebulaVars(id: string, file: ThemeFile | null): Vars {
-  const primary = file?.cssVars.light?.primary ?? base.cssVars.light?.primary ?? '';
-  return Object.fromEntries(nebulaColors(id, parseColor(primary)).map((c, i) => [`--nebula-${i}`, c]));
+type Scheme = 'light' | 'dark';
+
+/** `file`'s value of token `name` (or the library's), the tokens it refers to written out. */
+const resolve = (file: ThemeFile | null, scheme: Scheme, name: string): string =>
+  (file?.cssVars[scheme]?.[name] ?? file?.cssVars.theme?.[name] ?? base.cssVars[scheme]?.[name] ?? base.cssVars.theme?.[name] ?? '0')
+    .replace(/var\(--([a-z0-9-]+)\)/g, (_, ref: string) => resolve(file, scheme, ref));
+
+/** The hero's light in `file`'s colors: a preset's own set while the primary is the preset's. */
+export function heroLight(file: ThemeFile | null): string[] {
+  const primary = resolve(file, 'light', 'primary');
+  return nebulaColors(presets.find((p) => resolve(p.file, 'light', 'primary') === primary)?.id, parseColor(primary));
+}
+
+function heroVars(file: ThemeFile | null): Vars {
+  return {
+    ...Object.fromEntries(heroLight(file).map((c, i) => [`--nebula-${i}`, c])),
+    '--hero-primary': resolve(file, 'dark', 'primary'),
+    '--hero-primary-foreground': resolve(file, 'dark', 'primary-foreground'),
+    '--hero-button-radius': resolve(file, 'dark', 'button-radius'),
+    '--hero-field-radius': resolve(file, 'dark', 'input-radius'),
+  };
+}
+
+/** The look's corners. Its other seeds are left out: the demos wear every preset at one size (`evenMeasures`), and so do their posters. */
+function cornerVars(file: ThemeFile | null): Vars {
+  const radius = file?.cssVars.theme?.radius;
+  return radius ? { '--ui-radius': radius } : {};
+}
+
+/** What the visitor's theme is made of (`gallery/sync.ts`). */
+export interface Made {
+  preset: string;
+  density: string;
+  choices: Partial<Choices>;
+  edits: ThemeFile['cssVars'];
+}
+
+/** `made` as one file, as the gallery puts it together (`currentTheme`). */
+export function madeFile({ preset, density, choices, edits }: Made): ThemeFile {
+  const look = looks.find((l) => l.id === preset) ?? looks[0];
+  return { cssVars: merge([compose({ ...look.choices, ...choices }), densities.find((d) => d.id === density)?.file?.cssVars, edits]) };
+}
+
+/** The variables of a theme that is no preset, over the stylesheet's, and those of its tile in the menu. */
+export function lookVars(made: Made, scheme: Scheme): { page: Vars; tile: Vars } {
+  const file = madeFile(made);
+  return {
+    page: { ...libraryVars(scheme, file), ...cornerVars(file), ...heroVars(file) },
+    tile: tileVars(file),
+  };
 }
 
 /** The stylesheet: the site's colors, then each preset's in each appearance. */
@@ -87,10 +124,13 @@ export function themeCss(): string {
   rules.push(block('html.dark', siteVars(sites.dark)));
   // The hero is dark in both appearances (its light, `light.ts`), and so is the header over it.
   rules.push(block('.on-dark', siteVars(sites.dark)));
+  // Its menus lie over the page, in the page's appearance: a light theme's tiles would glare in a dark one.
+  rules.push(block('.on-dark .menu', siteVars(sites.light)));
+  rules.push(block('html.dark .on-dark .menu', siteVars(sites.dark)));
   for (const p of presets) {
     const sel = p.id === 'neutral' ? ':root' : `html[data-preset="${p.id}"]`;
     const darkSel = p.id === 'neutral' ? 'html.dark' : `html.dark[data-preset="${p.id}"]`;
-    rules.push(block(sel, { ...libraryVars('light', p.file), ...nebulaVars(p.id, p.file) }));
+    rules.push(block(sel, { ...libraryVars('light', p.file), ...cornerVars(p.file), ...heroVars(p.file) }));
     rules.push(block(darkSel, libraryVars('dark', p.file)));
   }
   for (const d of densities) {
@@ -112,3 +152,27 @@ export function swatches(): { id: string; label: string; light: string; dark: st
     dark: hex(p.file?.cssVars.dark?.primary ?? base.cssVars.dark?.primary),
   }));
 }
+
+/** What a preset's tile draws (`gallery/ui/theme-picker.tsx`'s `PresetTile`), as CSS variables for both appearances. */
+function tileVars(file: ThemeFile | null): Vars {
+  const colors = { page: 'background', ink: 'card-foreground', card: 'card', edge: 'card-border', fill: 'primary' };
+  const vars: Vars = {
+    '--t-card-r': resolve(file, 'light', 'card-radius'),
+    '--t-button-r': resolve(file, 'light', 'button-radius'),
+    '--t-shadow': resolve(file, 'light', 'card-shadow') === '0' ? '0' : '1',
+  };
+  for (const [k, name] of Object.entries(colors)) {
+    vars[`--t-${k}`] = resolve(file, 'light', name);
+    vars[`--t-${k}-dark`] = resolve(file, 'dark', name);
+  }
+  const font = file?.cssVars.theme?.['font-sans'];
+  if (font) vars['--t-font'] = font.replace(/^Figtree,/, '"Figtree Variable",');
+  return vars;
+}
+
+export const tiles = (): { id: string; label: string; style: string }[] =>
+  presets.map((p) => ({
+    id: p.id,
+    label: p.label,
+    style: Object.entries(tileVars(p.file)).map(([k, v]) => `${k}:${v}`).join(';'),
+  }));

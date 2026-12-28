@@ -1,25 +1,18 @@
 // The gallery's theme: a color preset, a density preset and the edits made
-// on the Customize page and in the component pages' Tokens sections, merged
+// in Theme Studio and in the component pages' Tokens sections, merged
 // into one theme file and applied with `setTheme`. It also resolves any
 // token of the library as the library does, from `themes/default.json` (the
 // registry's copy of every token with its derived default), so the gallery
 // shows live values in both appearances.
 
-import { colorScheme, computed, effect, setColorScheme, setTheme, signal } from "nsh";
-import blue from "../registry/blue.json";
-import compact from "../registry/compact.json";
+import { batch, colorScheme, computed, effect, setColorScheme, setTheme, signal } from "nsh";
 import defaults from "../themes/default.json";
-import longbridge from "../registry/longbridge.json";
-import nsh from "../registry/nsh.json";
-import violet from "../registry/violet.json";
+import Figtree from "./fonts/Figtree-Variable.woff2";
+import { type Axis, axes, type Choices, compose, decode, densities, encode, looks, merge as mergeVars, type ThemeFile, type Vars } from "./create";
 import { type Lab, parseColor, toHex } from "./ui/color";
 
-export type Vars = Record<string, string>;
+export type { ThemeFile, Vars };
 export type Scheme = "light" | "dark";
-export interface ThemeFile {
-  name?: string;
-  cssVars: { theme?: Vars; light?: Vars; dark?: Vars };
-}
 
 export interface Preset {
   id: string;
@@ -27,24 +20,74 @@ export interface Preset {
   file: ThemeFile | null;
 }
 
-export const colorPresets: Preset[] = [
-  { id: "neutral", label: "Neutral", file: null },
-  { id: "nsh", label: "NSH", file: nsh as ThemeFile },
-  { id: "longbridge", label: "Longbridge", file: longbridge as ThemeFile },
-  { id: "violet", label: "Violet", file: violet as ThemeFile },
-  { id: "blue", label: "Blue", file: blue as ThemeFile },
-];
+/** The ready-made looks (`create.ts`), each as a theme file. */
+export const colorPresets: Preset[] = looks.map((l) => ({
+  id: l.id,
+  label: l.label,
+  file: l.id === "neutral" ? null : { cssVars: compose(l.choices) },
+}));
 
-export const densityPresets: Preset[] = [
-  { id: "default", label: "Default", file: null },
-  { id: "compact", label: "Compact", file: compact as ThemeFile },
-];
+export const densityPresets: Preset[] = densities;
 
 export type Appearance = "light" | "dark" | "system";
 
 export const appearance = signal<Appearance>("system");
 export const colorPreset = signal("neutral");
 export const densityPreset = signal("default");
+
+/** The theme studio's choices that differ from the preset's own. */
+export const changedChoices = signal<Partial<Choices>>({});
+
+/** Every choice of the look shown: the preset's, then those changed. */
+export const choices = computed<Choices>(() => ({
+  ...(looks.find((l) => l.id === colorPreset()) ?? looks[0]).choices,
+  ...changedChoices(),
+}));
+
+/** Shows preset `id` as it was made. */
+export function choosePreset(id: string) {
+  batch(() => {
+    colorPreset.set(id);
+    changedChoices.set({});
+  });
+}
+
+/** Shows exactly `next`: the preset it is, or else the changes that make it from the preset shown. */
+export function setChoices(next: Choices) {
+  const code = encode(next);
+  const made = looks.find((l) => encode(l.choices) === code);
+  if (made) return choosePreset(made.id);
+  const own = (looks.find((l) => l.id === colorPreset()) ?? looks[0]).choices;
+  changedChoices.set(Object.fromEntries(Object.entries(next).filter(([axis, id]) => own[axis as Axis] !== id)));
+}
+
+export const setChoice = (axis: Axis, id: string) => setChoices({ ...choices(), [axis]: id });
+
+/** Whether the look is one of the studio's own, no preset. */
+export const isCustom = () => Object.keys(changedChoices()).length > 0;
+
+/** The look's code, with the density, for an address. The edits are not in it. */
+export const lookCode = () => encode(choices(), densityPreset());
+
+/** Shows the look an address names; false when it names none. */
+export function openLook(code: string): boolean {
+  const next = decode(code);
+  if (next) {
+    batch(() => {
+      setChoices(next.choices);
+      densityPreset.set(next.density);
+    });
+  }
+  return next !== null;
+}
+
+/** What of `value` are choices this gallery has (it may come from another release's page). */
+export function knownChoices(value: unknown): Partial<Choices> {
+  if (!value || typeof value !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([axis, id]) => axes[axis as Axis]?.options.some((o) => o.id === id)),
+  );
+}
 
 /** What the user changed, over the presets: seeds, colors, component tokens. */
 export const edits = signal<Required<ThemeFile["cssVars"]>>({ theme: {}, light: {}, dark: {} });
@@ -72,34 +115,36 @@ export const scheme = (): Scheme => colorScheme();
 
 // ---------------------------------------------------------------- the file
 
-function merge(files: (ThemeFile | null | undefined)[]): ThemeFile {
-  const out: ThemeFile = { cssVars: {} };
-  for (const file of files) {
-    if (!file) continue;
-    for (const section of ["theme", "light", "dark"] as const) {
-      const vars = file.cssVars[section];
-      if (vars && Object.keys(vars).length > 0) out.cssVars[section] = { ...out.cssVars[section], ...vars };
-    }
-  }
-  return out;
-}
+const merge = (files: (ThemeFile | null | undefined)[]): ThemeFile => ({ cssVars: mergeVars(files.map((f) => f?.cssVars)) });
 
 const find = (presets: Preset[], id: string) => presets.find((p) => p.id === id)?.file ?? null;
 
 /** The theme shown: the presets, then the edits. */
 export const currentTheme = computed(() =>
-  merge([find(colorPresets, colorPreset()), find(densityPresets, densityPreset()), { cssVars: edits() }]),
+  merge([
+    isCustom() ? { cssVars: compose(choices()) } : find(colorPresets, colorPreset()),
+    find(densityPresets, densityPreset()),
+    { cssVars: edits() },
+  ]),
 );
 
 /** The theme shown as a file an app's `nsh.json` can name. */
 export const themeJson = computed(() => JSON.stringify({ name: "my-theme", ...currentTheme() }, null, 2));
+
+/** `theme` with Figtree by the name NSH gives the gallery's own file of it; an exported theme says `Figtree`. */
+function withFonts(theme: ThemeFile): ThemeFile {
+  const vars = theme.cssVars.theme;
+  const family = vars?.["font-sans"];
+  if (!family?.startsWith("Figtree,")) return theme;
+  return { ...theme, cssVars: { ...theme.cssVars, theme: { ...vars, "font-sans": family.replace("Figtree", Figtree) } } };
+}
 
 /** Keeps the app's theme and color scheme on the gallery's choices. */
 export function followTheme() {
   effect(() => {
     const theme = currentTheme();
     const empty = Object.keys(theme.cssVars).length === 0;
-    setTheme(empty ? null : theme);
+    setTheme(empty ? null : withFonts(theme));
   });
   effect(() => setColorScheme(appearance()));
 }
@@ -162,7 +207,7 @@ export const seeds: Seed[] = [
   { name: "text-control", label: "Font size", min: 12, max: 16, step: 1 },
 ];
 
-/** The text tiers, each with its line height (`<tier>--line-height`), as the Customize page edits them. */
+/** The text tiers, each with its line height (`<tier>--line-height`), as Theme Studio edits them. */
 export const textTiers = ["text-2xs", "text-xs", "text-sm", "text-base", "text-lg", "text-xl", "text-2xl", "text-3xl", "text-body", "text-article"];
 
 /** The font families a theme names (`font-sans`, `font-mono`); unset, the system's. */
@@ -347,6 +392,30 @@ export function followers(seeds: Vars): Vars {
   return out;
 }
 
+/** The lengths the presets differ in beside their corners and shadows: paddings, gaps, control heights, type sizes. */
+const measures = [...new Set(looks.flatMap((l) => Object.keys(compose(l.choices).theme ?? {})))].filter(
+  (name) => kindOf(name) === "length" && !name.endsWith("radius"),
+);
+
+/**
+ * `measures` at the library's own values, with the density and the visitor's edits: the home page's demos wear every
+ * preset at one size, in its colors, corners and type, so that the page stands still while the hero moves through them.
+ */
+export const evenMeasures = computed<Vars>(() => {
+  const vars = merge([defaults as ThemeFile, find(densityPresets, densityPreset()), { cssVars: { theme: edits().theme } }]).cssVars.theme ?? {};
+  const sub = (v: string, depth = 0): string =>
+    depth > 12 ? v : v.replace(/var\(--([a-z0-9-]+)\)/g, (_, n: string) => sub(vars[n] ?? "0", depth + 1));
+  return Object.fromEntries(measures.map((name) => [name, `${Number(evaluate(sub(vars[name] ?? "0")).toFixed(3))}px`]));
+});
+
+/** The even measures and what follows them (the corners stay the preset's), then `seeds` and what follows those: a demo's `ThemeScope`. */
+export const evenTokens = (seeds: Vars = {}): Vars => ({
+  ...Object.fromEntries(Object.entries(followers(evenMeasures())).filter(([name]) => !name.endsWith("radius"))),
+  ...evenMeasures(),
+  ...followers(seeds),
+  ...seeds,
+});
+
 export type TokenKind = "color" | "length" | "ms" | "tier" | "number" | "font";
 
 /** What a token holds, from its section and its name. */
@@ -394,12 +463,42 @@ export function formatDerived(value: string | undefined): string {
 
 /** The primary color a color preset shows in the shown appearance, for its dot. */
 export function presetPrimary(id: string): string {
-  const file = colorPresets.find((p) => p.id === id)?.file;
+  const file = id === colorPreset() && isCustom() ? currentTheme() : colorPresets.find((p) => p.id === id)?.file;
   const s = scheme();
   const value = file?.cssVars[s]?.primary ?? derived("primary", s);
   const color = value ? parseColor(value) : null;
   return color ? toHex(color) : cssColor("primary", s);
 }
+
+/** What a tile of `file` draws, in the shown appearance: its colors as style values, its corners at the tile's scale. */
+function tile(file: ThemeFile | null | undefined) {
+  const s = scheme();
+  const { cssVars } = merge([defaults as ThemeFile, file && withFonts(file)]);
+  const value = (name: string, depth = 0): string =>
+    (cssVars[s]?.[name] ?? cssVars.theme?.[name] ?? "").replace(/var\(--([a-z0-9-]+)\)/g, (_, n: string) =>
+      depth > 12 ? "0" : value(n, depth + 1),
+    );
+  const color = (name: string) => {
+    const c = parseColor(value(name));
+    return c ? toHex(c) : "transparent";
+  };
+  return {
+    background: color("background"),
+    foreground: color("card-foreground"),
+    card: color("card"),
+    cardBorder: color("card-border"),
+    cardRadius: Math.min(16, evaluate(value("card-radius")) * 0.6),
+    shadow: evaluate(value("card-shadow")) > 0,
+    primary: color("primary"),
+    buttonRadius: Math.min(6.5, evaluate(value("button-radius")) * 0.5),
+    font: file?.cssVars.theme?.["font-sans"] ? cssVars.theme?.["font-sans"] : undefined,
+  };
+}
+
+export const presetTile = (id: string) => tile(colorPresets.find((p) => p.id === id)?.file);
+
+/** The tile of the look shown, one of the visitor's own. */
+export const customTile = () => tile(currentTheme());
 
 // ---------------------------------------------------------------- the registry
 

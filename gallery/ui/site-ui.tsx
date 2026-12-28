@@ -6,7 +6,7 @@
 
 import { Text, View, type JSX } from "nsh";
 import { Glyph } from "./icons";
-import { DISPLAY, site } from "./site";
+import { DISPLAY, site, SYSTEM } from "./site";
 
 /** A text class in color `hex` (an arbitrary value: the site's colors are no tokens). */
 export const ink = (hex: string) => `text-[${hex}]`;
@@ -50,6 +50,7 @@ export function SiteButton(props: {
       </If>
       <Text
         style={{
+          fontFamily: SYSTEM,
           color: primary() ? s().onSolid : s().ink,
           fontSize: h === 40 ? 14.5 : 13.5,
           fontWeight: "550",
@@ -119,7 +120,7 @@ export function Segmented(props: {
             {seg.icon ? (
               <Glyph icon={seg.icon} size={14} class={ink(on() ? s().ink : s().muted)} />
             ) : (
-              <Text style={{ color: on() ? s().ink : s().muted, fontSize: 12.5, fontWeight: on() ? "550" : "450" }}>
+              <Text style={{ fontFamily: SYSTEM, color: on() ? s().ink : s().muted, fontSize: 12.5, fontWeight: on() ? "550" : "450" }}>
                 {seg.label}
               </Text>
             )}
@@ -139,6 +140,7 @@ export function Kicker(props: { children: string; quiet?: boolean }) {
       </If>
       <Text
         style={{
+          fontFamily: SYSTEM,
           color: props.quiet ? site().faint : site().muted,
           fontSize: props.quiet ? 12 : 13,
           fontWeight: "550",

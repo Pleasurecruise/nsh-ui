@@ -25,15 +25,6 @@
   --shadow-ui-card: 0 1px 3px var(--black-10), 0 1px 2px -1px var(--black-10);
   --shadow-ui-control: 0 1px 2px var(--black-5);
   --shadow-sheet: 0 1px 1px var(--black-4), 0 4px 8px -2px var(--black-8), 0 18px 36px -10px var(--black-20), 0 48px 96px -24px var(--black-35);
-  /* The main button's glass, nsh.dev's: the mark's green lit from the upper
-     left, a bright line inside a deeper edge. The hero is dark in both
-     appearances, so there is one set. */
-  --glass: linear-gradient(158deg, #9ef763 0%, #67ea3a 42%, #51d826 100%);
-  --glass-hover: linear-gradient(158deg, #b0fc78 0%, #76f24b 42%, #5ee234 100%);
-  --glass-pressed: linear-gradient(158deg, #80db50 0%, #56cb2f 42%, #46bf20 100%);
-  --glass-edge: inset 0 0 0 1.5px #33ba10e6, inset 1.5px 1.5px .5px 1.5px #f8ffeceb, inset 0 0 0 2.5px #a7ff78a6, inset 0 0 7px 3px #2bbe0c6b;
-  --glass-pressed-edge: inset 0 0 0 1.5px #2da50ee6, inset 1px 1px .5px 1.5px #f8ffec80, inset 0 0 0 2.5px #9df57073, inset 0 0 8px 3px #1e8c0673;
-  --glass-ink: #0b2203;
   --sheen: linear-gradient(180deg, var(--white-18), var(--white-0) 55%);
 }
 @media (max-width: 639px) {
@@ -54,6 +45,8 @@ html.dark .logo--light { display: none; }
 html.dark .logo--dark { display: block; }
 .on-dark .logo--light { display: none; }
 .on-dark .logo--dark { display: block; }
+html.light .on-dark .menu .logo--light { display: block; }
+html.light .on-dark .menu .logo--dark { display: none; }
 
 /* ---------------------------------------------------------------- header */
 
@@ -78,6 +71,9 @@ html.dark .logo--dark { display: block; }
 .stage-badge { height: 20px; display: flex; align-items: center; margin-left: 4px; padding: 0 7px; border: 1px solid var(--s-border); border-radius: 10px; font-size: 11px; font-weight: 500; white-space: nowrap; color: var(--s-muted); }
 /* "Components", as nsh.dev's header links its sections. */
 .nav-link { height: 32px; display: flex; align-items: center; margin-left: 10px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 520; color: var(--s-muted); transition: background-color .15s, color .15s; }
+/* The links after the first, and where the row has room for them, as the gallery's header does. */
+.nav-link + .nav-link { margin-left: 4px; }
+@media (max-width: 799px) { .nav-link--studio { display: none; } }
 .nav-link:hover { background: var(--s-hover); color: var(--s-ink); }
 /* The smallest phones keep the logo without "NSH", as the gallery's header does. */
 @media (max-width: 379px) { .brand__family { display: none; } }
@@ -86,12 +82,14 @@ html.dark .logo--dark { display: block; }
 .icon-button:hover, .theme-button:hover { background: var(--s-hover); }
 .theme-button { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 8px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--s-ink); }
 .swatch-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ui-primary); box-shadow: inset 0 0 0 1px var(--black-12); background-image: var(--sheen); transition: background-color .3s var(--ease); }
+.on-dark .swatch-dot { background-color: var(--hero-primary); }
 html.dark .swatch-dot { box-shadow: inset 0 0 0 1px var(--white-15); }
 
 .segmented { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--s-inset); box-shadow: var(--s-inset-shadow), inset 0 0 0 1px var(--s-line); }
 .segmented button { width: 26px; height: 24px; display: grid; place-items: center; border-radius: 7px; color: var(--s-muted); }
 .segmented button:hover { background: var(--s-hover); }
 .segmented button[aria-checked="true"] { color: var(--s-ink); background-image: var(--s-thumb); box-shadow: var(--s-thumb-shadow); }
+.segmented--text button { width: auto; padding: 0 10px; font-size: 12.5px; }
 .appearance-icon { display: none; color: var(--s-muted); }
 html[data-appearance="system"] .appearance-icon[data-for="system"],
 html[data-appearance="light"] .appearance-icon[data-for="light"],
@@ -109,39 +107,43 @@ html[data-appearance="dark"] .appearance-icon[data-for="dark"] { display: block;
 .menu:popover-open { animation: menu-in .16s var(--ease); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 .menu--brand { width: 360px; padding: 6px; }
-.menu--theme { width: 340px; }
+.menu--theme { width: min(388px, calc(100vw - 16px)); box-sizing: border-box; }
 .menu--small { width: 144px; padding: 4px; }
 .project { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; }
 .project:hover, .project--current { background: var(--s-hover); }
 .project__text { flex: 1; display: grid; gap: 2px; }
 .project__text b { font-size: 13.5px; font-weight: 600; letter-spacing: -0.2px; }
 .project__text small { font-size: 12px; color: var(--s-muted); }
-.menu__head { display: grid; gap: 4px; padding: 16px 20px; border-bottom: 1px solid var(--s-line); }
-.menu__head b { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
-.menu__head span { font-size: 12.5px; line-height: 18px; color: var(--s-muted); }
-.menu__section { display: grid; gap: 12px; padding: 16px 20px 20px; border-bottom: 1px solid var(--s-line); }
-.menu__label { font-size: 12.5px; font-weight: 500; color: var(--s-muted); }
-.menu__foot { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; color: var(--s-citrus); font-size: 13px; font-weight: 550; border-radius: 0 0 11px 11px; }
-.menu__foot:hover { background: var(--s-hover); }
+.menu__row { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 16px; border-top: 1px solid var(--s-line); font-size: 13px; font-weight: 500; }
 .menu__item { width: 100%; height: 30px; text-align: left; padding: 0 10px; border-radius: 6px; font-size: 13px; }
 .menu__item:hover { background: var(--s-hover); }
 .menu__item[aria-checked="true"] { font-weight: 600; }
 
-.swatches { display: flex; gap: 10px; }
-.swatches--spread { justify-content: space-between; }
-.swatch, .density { display: grid; justify-items: center; gap: 8px; }
-.swatch__ring, .density__ring { padding: 2.5px; border: 1.5px solid transparent; border-radius: 999px; transition: border-color .2s; }
-.density__ring { border-radius: 12px; }
-.swatch:hover .swatch__ring, .density:hover .density__ring { border-color: var(--s-input); }
-.swatch[aria-checked="true"] .swatch__ring, .density[aria-checked="true"] .density__ring { border-color: var(--s-ink); }
-.swatch__fill { display: block; width: 28px; height: 28px; border-radius: 50%; background: var(--sw-light); background-image: var(--sheen); box-shadow: inset 0 0 0 1px var(--black-12); }
-html.dark .swatch__fill { background-color: var(--sw-dark); box-shadow: inset 0 0 0 1px var(--white-15); }
-.swatch__name { font-size: 12px; color: var(--s-muted); }
-.swatch[aria-checked="true"] .swatch__name, .density[aria-checked="true"] .swatch__name { color: var(--s-ink); font-weight: 550; }
-.densities { display: flex; gap: 12px; }
-.density__tile { width: 64px; height: 40px; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; box-sizing: border-box; border-radius: 8px; background: var(--s-card); border: 1px solid var(--s-border); }
-.density__tile i { display: block; border-radius: 99px; background: var(--s-input); }
-.density__tile i.on { background: var(--ui-primary); }
+/* The presets' tiles, each in its own look (`tiles` in `theme-css.ts`): the corner of a card on its page, with the
+   look's letters and its button, large enough for the corners and the type to tell. The last leads to Theme Studio,
+   and shows the visitor's own look while there is one (`client.ts`). */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; padding: 14px 14px 16px; }
+.tiles__presets { display: contents; }
+.tile { display: grid; gap: 6px; }
+.tile__ring { padding: 2.5px; border: 1.5px solid transparent; border-radius: 14px; transition: border-color .2s; }
+.tile:hover .tile__ring { border-color: var(--s-input); }
+.tile[aria-checked="true"] .tile__ring, .tile.is-on .tile__ring { border-color: var(--s-ink); }
+.tile__page { position: relative; height: 66px; display: block; overflow: hidden; border-radius: 10px; background: var(--t-page); }
+.tile__page::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--black-15); }
+html.dark .tile__page::after { box-shadow: inset 0 0 0 1px var(--white-18); }
+.tile__card { position: absolute; inset: 11px -20px -20px 11px; box-sizing: border-box; padding: 6px 0 0 9px; text-align: left; border: 1px solid var(--t-edge); border-radius: min(16px, calc(var(--t-card-r) * .6)); background: var(--t-card); box-shadow: 0 1px 4px rgb(0 0 0 / calc(var(--t-shadow) * 14%)); }
+.tile__card b { display: block; font: 600 18px/21px var(--t-font, var(--sans)); letter-spacing: -0.02em; color: var(--t-ink); }
+.tile__card i { display: block; width: 34px; height: 13px; margin-top: 5px; border-radius: min(6.5px, calc(var(--t-button-r) * .5)); background: var(--t-fill); }
+html.dark .tile__page { background: var(--t-page-dark); }
+html.dark .tile__card { border-color: var(--t-edge-dark); background: var(--t-card-dark); }
+html.dark .tile__card b { color: var(--t-ink-dark); }
+html.dark .tile__card i { background: var(--t-fill-dark); }
+.tile__name { font-size: 12.5px; line-height: 17px; font-weight: 450; text-align: center; color: color-mix(in oklab, var(--s-ink) 78%, transparent); }
+.tile[aria-checked="true"] .tile__name, .tile.is-on .tile__name { color: var(--s-ink); font-weight: 600; }
+.tile__icon { position: absolute; inset: 0; margin: auto; color: var(--s-muted); }
+.tile--custom:hover .tile__icon { color: var(--s-ink); }
+.tile--custom:not(.is-on) .tile__page { background: var(--s-raised); }
+.tile--custom:not(.is-on) .tile__card, .tile--custom.is-on .tile__icon { display: none; }
 
 /* ---------------------------------------------------------------- hero */
 
@@ -169,10 +171,14 @@ html.dark .swatch__fill { background-color: var(--sw-dark); box-shadow: inset 0 
 .hero__title { --size: 58px; margin: 0; max-width: calc(var(--size) * 13); text-align: center; font: 650 var(--size) / 1.06 var(--display); line-height: round(var(--size) * 1.06, 1px); letter-spacing: -0.032em; color: var(--s-ink); text-wrap: balance; }
 .hero__lead { margin: 20px 0 0; max-width: 560px; text-align: center; font-size: 18px; line-height: 28px; color: color-mix(in oklab, var(--s-ink) 80%, transparent); text-wrap: balance; }
 .hero__actions { margin-top: 32px; display: flex; align-items: center; gap: 12px; }
-.site-button { height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 24px; border-radius: 999px; background: var(--glass); color: var(--glass-ink); font: 550 15px var(--display); box-shadow: var(--glass-edge); white-space: nowrap; }
-.site-button:hover { background: var(--glass-hover); }
-.site-button:active { background: var(--glass-pressed); box-shadow: var(--glass-pressed-edge); }
-.site-button:focus-visible { border-radius: 999px; }
+/* The main button and the command in the theme shown, as the library's button and field would be there: its dark colors, its corners. */
+.site-button { height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 24px; border-radius: var(--hero-button-radius); background: var(--hero-primary); color: var(--hero-primary-foreground); font: 550 15px var(--display); white-space: nowrap; transition: background-color .3s var(--ease), border-radius .3s var(--ease); }
+.site-button:hover { background: color-mix(in oklab, var(--hero-primary) 88%, transparent); }
+.site-button:active { background: color-mix(in oklab, var(--hero-primary) 76%, transparent); }
+.hero :focus-visible { outline-color: var(--hero-primary); }
+.site-button:focus-visible { border-radius: var(--hero-button-radius); }
+.hero .install { border-radius: min(20px, var(--hero-field-radius)); background: color-mix(in oklab, var(--nebula-0) 45%, #050706); }
+.hero :is(.install__prompt, .install__copy .when-done) { color: var(--hero-primary); }
 .install { width: 404px; box-sizing: border-box; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 16px; border-radius: 10px; background: var(--s-inset); box-shadow: var(--s-inset-shadow), inset 0 0 0 1px var(--s-line); }
 .install__prompt { font: 13px var(--mono); color: var(--s-citrus); }
 .install__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px var(--mono); color: var(--s-ink); }

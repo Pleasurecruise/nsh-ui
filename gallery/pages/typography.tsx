@@ -52,7 +52,7 @@ export function TypographyPage() {
 
       <Section
         title="In controls"
-        description="A control's size sets its text: text-control − 2, ± 0, ± 0, + 2. Move the text-control seed on the Customize page and every row follows."
+        description="A control's size sets its text: text-control − 2, ± 0, ± 0, + 2. Move the text-control seed in Theme Studio and every row follows."
       >
         <View class="rounded-xl border border-border">
           {sizes.map((size, i) => (

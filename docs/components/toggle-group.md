@@ -241,8 +241,8 @@ toggle_group()
 
 ### The gallery's `Segmented`
 
-The gallery's local `Segmented` (`gallery/ui/controls.tsx`: Density and Appearance in the shell and the Customize
-page) is `nsh/base`'s `ToggleGroup` drawn as a tab list (a muted track, the chosen option raised). It maps to
+The gallery's local `Segmented` (`gallery/ui/controls.tsx`: Density and Appearance in the shell and Theme
+Studio) is `nsh/base`'s `ToggleGroup` drawn as a tab list (a muted track, the chosen option raised). It maps to
 `ToggleGroup` with one value: `options` become `ToggleGroupItem`s (`label` as children; `icon` as an icon child with
 `name` as `accessibilityLabel`), `value` / `onChange` as above, `class` passes through, and its height
 (`control-height-sm`) is `size="sm"`. Its look becomes the toggle group's (`variant="outline"`, joined), not the tab

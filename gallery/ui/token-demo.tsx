@@ -3,7 +3,7 @@
 // them. The screen is inside a `ThemeScope`, so the sliders restyle it and
 // nothing else on the page.
 
-import { signal, Text, View } from "nsh";
+import { type JSX, signal, Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -22,10 +22,17 @@ import {
   TabsTrigger,
   ThemeScope,
 } from "nsh-ui";
-import { cssColor, followers } from "../theme";
+import { cssColor, evenMeasures, evenTokens } from "../theme";
 import { Code } from "./code";
 import { site } from "./site";
 import { cardStyle } from "./site-ui";
+
+/** `children` at the even measures (`evenMeasures`). A new scope when they change, as in `WorkspaceCard`. */
+export function EvenScope(props: { children: () => JSX.Element }) {
+  return (
+    <Each of={[JSON.stringify(evenMeasures())]}>{() => <ThemeScope tokens={evenTokens()}>{props.children()}</ThemeScope>}</Each>
+  );
+}
 
 export const knobs = [
   { name: "radius", label: "Radius", min: 0, max: 20, step: 1, start: 10 },
@@ -105,9 +112,9 @@ export function WorkspaceCard(props: { tokens: Record<string, string> }) {
   // A new scope for new values: one given new values in place does not pass
   // them on to the components in it.
   return (
-    <Each of={[JSON.stringify(props.tokens)]}>
+    <Each of={[JSON.stringify([props.tokens, evenMeasures()])]}>
       {() => (
-    <ThemeScope tokens={{ ...props.tokens, ...followers(props.tokens) }} class="w-full items-center">
+    <ThemeScope tokens={evenTokens(props.tokens)} class="w-full items-center">
       <Card class="w-full" style={{ maxWidth: 400 }}>
         <CardHeader>
           <CardTitle>

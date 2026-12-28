@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editorial",
+  "type": "registry:style",
+  "title": "Editorial",
+  "description": "Set like a printed page: wide margins, large titles, outlines in ink and no shadows.",
+  "cssVars": {
+    "theme": {
+      "radius": "3px",
+      "control-height": "36px",
+      "card-padding": "28px",
+      "card-gap": "24px",
+      "card-header-gap": "8px",
+      "card-title-font-size": "20px",
+      "dialog-title-font-size": "24px",
+      "dialog-padding": "32px",
+      "font-weight-semibold": "600",
+      "field-group-gap": "20px",
+      "button-padding-x-md": "20px",
+      "badge-radius": "2px",
+      "card-radius": "4px",
+      "table-cell-padding-x": "4px",
+      "card-shadow": "0",
+      "input-shadow": "0",
+      "button-outline-shadow": "0",
+      "toggle-outline-shadow": "0",
+      "checkbox-shadow": "0",
+      "switch-shadow": "0",
+      "radio-group-item-shadow": "0",
+      "tabs-trigger-selected-shadow": "0",
+      "popover-shadow": "2"
+    },
+    "light": {
+      "card-border": "var(--border)",
+      "button-outline": "transparent",
+      "button-outline-border": "var(--foreground)",
+      "input-background": "transparent",
+      "input-border": "color-mix(in oklab, var(--foreground) 35%, transparent)",
+      "badge-secondary": "transparent",
+      "tabs-list": "transparent",
+      "tabs-list-border": "var(--border)",
+      "tabs-trigger-selected": "var(--secondary)",
+      "button-link-foreground": "var(--primary)"
+    },
+    "dark": {
+      "card-border": "var(--border)",
+      "button-outline": "transparent",
+      "button-outline-border": "var(--foreground)",
+      "input-background": "transparent",
+      "input-border": "color-mix(in oklab, var(--foreground) 35%, transparent)",
+      "badge-secondary": "transparent",
+      "tabs-list": "transparent",
+      "tabs-list-border": "var(--border)",
+      "tabs-trigger-selected": "var(--secondary)",
+      "button-link-foreground": "var(--primary)"
+    }
+  }
+}

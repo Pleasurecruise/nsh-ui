@@ -17,6 +17,8 @@ type Appearance = 'system' | 'light' | 'dark';
 interface Theme {
   preset: string;
   density: string;
+  /** The theme studio's choices over the preset's (`gallery/create.ts`), which the demos and this page show. */
+  choices: Record<string, string>;
   appearance: Appearance;
   edits: { theme: Record<string, string>; light: Record<string, string>; dark: Record<string, string> };
 }
@@ -38,6 +40,7 @@ function load(): Theme {
     // Checked against the presets there are, before first paint (`Base.astro`).
     preset: root.dataset.preset || 'neutral',
     density: s.density || 'default',
+    choices: s.choices || {},
     appearance: s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : 'system',
     edits: { theme: {}, light: {}, dark: {}, ...(s.edits || {}) },
   };
@@ -46,8 +49,10 @@ function load(): Theme {
 let theme = load();
 /** The preset the visitor chose: the hero's loop shows others in passing (`passing`), which are not saved. */
 let chosen = theme.preset;
-/** The edits' variables set on <html>, to clear when they change. */
+/** The variables set on <html> for a theme that is no preset, to clear when it changes. */
 let edited: string[] = [];
+/** What works those out (`theme-css.ts`, with the presets' files): fetched when a theme first needs it. */
+let themeCss: typeof import('./theme-css') | null = null;
 
 const isDark = () => root.classList.contains('dark');
 
@@ -59,6 +64,23 @@ function paint() {
   (window as unknown as { __applyAppearance?: () => void }).__applyAppearance?.();
   for (const name of edited) root.style.removeProperty(name);
   edited = [];
+  const custom = document.querySelector<HTMLElement>('[data-custom-tile]');
+  const made = Object.keys(theme.choices).length > 0;
+  custom?.classList.toggle('is-on', made);
+  if (custom) custom.querySelector('.tile__name')!.textContent = made ? 'Custom' : 'Customize';
+  if (made || Object.values(theme.edits).some((vars) => Object.keys(vars).length > 0)) {
+    if (!themeCss) {
+      import('./theme-css').then((m) => {
+        themeCss = m;
+        paint();
+      });
+    } else {
+      const { page, tile } = themeCss.lookVars(theme, isDark() ? 'dark' : 'light');
+      for (const [k, v] of Object.entries(page)) root.style.setProperty(k, v);
+      edited.push(...Object.keys(page));
+      for (const [k, v] of Object.entries(tile)) custom?.style.setProperty(k, v);
+    }
+  }
   const own = (v: string) => v.replace(/var\(--([a-z0-9-]+)/g, 'var(--ui-$1');
   for (const [k, v] of Object.entries({ ...theme.edits.theme, ...theme.edits[isDark() ? 'dark' : 'light'] })) {
     root.style.setProperty(`--ui-${k}`, own(v));
@@ -66,7 +88,7 @@ function paint() {
   }
   const check = (sel: string, attr: string, value: string) =>
     document.querySelectorAll<HTMLElement>(`[${sel}]`).forEach((el) => el.setAttribute(attr, String(el.getAttribute(sel) === value)));
-  check('data-preset-choice', 'aria-checked', theme.preset);
+  check('data-preset-choice', 'aria-checked', made ? '' : theme.preset);
   check('data-density-choice', 'aria-checked', theme.density);
   check('data-appearance-choice', 'aria-checked', theme.appearance);
   check('data-preset-swatch', 'data-on', theme.preset);
@@ -123,7 +145,7 @@ function placeMenus() {
   document.addEventListener('click', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-preset-choice],[data-density-choice],[data-appearance-choice]');
     if (!el) return;
-    if (el.dataset.presetChoice) choose({ preset: el.dataset.presetChoice });
+    if (el.dataset.presetChoice) choose({ preset: el.dataset.presetChoice, choices: {} });
     if (el.dataset.densityChoice) choose({ density: el.dataset.densityChoice });
     if (el.dataset.appearanceChoice) {
       const appearance = el.dataset.appearanceChoice as Appearance;

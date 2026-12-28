@@ -1,0 +1,59 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "soft",
+  "type": "registry:style",
+  "title": "Soft",
+  "description": "Round and quiet: capsule buttons, fields filled instead of outlined, cards with large corners and no edge.",
+  "cssVars": {
+    "theme": {
+      "radius": "14px",
+      "control-height": "36px",
+      "button-radius": "9999px",
+      "toggle-radius": "9999px",
+      "filter-chip-radius": "9999px",
+      "input-radius": "12px",
+      "input-shadow": "0",
+      "button-outline-shadow": "0",
+      "toggle-outline-shadow": "0",
+      "checkbox-shadow": "0",
+      "radio-group-item-shadow": "0",
+      "card-radius": "24px",
+      "card-shadow": "2",
+      "dialog-radius": "24px",
+      "popover-radius": "16px",
+      "menu-padding": "6px",
+      "tabs-list-radius": "9999px",
+      "tabs-list-padding": "3px",
+      "tabs-metric-radius": "20px",
+      "alert-radius": "18px",
+      "toast-radius": "18px",
+      "item-radius": "14px",
+      "tooltip-radius": "10px",
+      "scale-active": "0.96"
+    },
+    "light": {
+      "input-background": "var(--muted)",
+      "input-border": "transparent",
+      "card-border": "transparent",
+      "button-outline": "var(--card)",
+      "select-trigger-hover": "var(--accent)",
+      "checkbox": "var(--muted)",
+      "radio-group-item": "var(--muted)",
+      "toggle-pressed": "color-mix(in oklab, var(--primary) 14%, transparent)",
+      "toggle-pressed-foreground": "var(--foreground)",
+      "tabs-trigger-selected": "var(--card)"
+    },
+    "dark": {
+      "input-background": "var(--muted)",
+      "input-border": "transparent",
+      "card-border": "transparent",
+      "button-outline": "transparent",
+      "select-trigger-hover": "var(--accent)",
+      "checkbox": "var(--muted)",
+      "radio-group-item": "var(--muted)",
+      "toggle-pressed": "color-mix(in oklab, var(--primary) 14%, transparent)",
+      "toggle-pressed-foreground": "var(--foreground)",
+      "tabs-trigger-selected": "var(--accent)"
+    }
+  }
+}

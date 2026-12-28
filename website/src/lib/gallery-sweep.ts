@@ -3,9 +3,7 @@
 // gallery calls `sweepAppearance` when the visitor picks an appearance in its
 // header (`chooseAppearance`, `gallery/theme.ts`).
 
-import { parseColor } from '../../../gallery/ui/color';
-import { nebulaColors } from './nebula-colors';
-import { presets } from './theme-css';
+import { heroLight, type Made, madeFile } from './theme-css';
 import { endSweep, prepareSweep, sweepTheme } from './theme-sweep';
 
 const KEY = 'nsh-ui:theme';
@@ -16,7 +14,7 @@ const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const isDark = (appearance: string) => appearance === 'dark' || (appearance !== 'light' && systemDark.matches);
 
 /** The theme the gallery saved (`gallery/sync.ts`). */
-function saved(): { preset?: string; appearance?: string } {
+function saved(): Partial<Made> & { appearance?: string } {
   try {
     return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
   } catch {
@@ -45,9 +43,8 @@ Object.assign(window, {
       change();
       return;
     }
-    const preset = presets.find((p) => p.id === theme.preset) ?? presets[0];
-    const primary = preset.file?.cssVars.light?.primary;
-    const colors = nebulaColors(preset.id, primary ? parseColor(primary) : null);
+    const { preset = 'neutral', density = 'default', choices = {}, edits = {} } = theme;
+    const colors = heroLight(madeFile({ preset, density, choices, edits }));
     const menu = pressed.closest('[role="menu"]');
     if (!menu) {
       sweepTheme(change, pressed, isDark(appearance), colors);

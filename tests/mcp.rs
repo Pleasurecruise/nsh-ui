@@ -1136,6 +1136,55 @@ fn create_theme_makes_checked_theme_files() {
 }
 
 #[test]
+fn create_theme_takes_a_look_of_the_theme_studio() {
+    // `aciKcN42` is the Paper preset, in the compact density.
+    let Some(answers) = session(&[
+        call(1, "create_theme", json!({"look": "aciKcN42"})),
+        call(
+            2,
+            "create_theme",
+            json!({"look": "https://ui.nsh.dev/customize?look=aciKcN42", "tokens": {"radius": 9}}),
+        ),
+        call(3, "create_theme", json!({"look": "nope"})),
+        call(
+            4,
+            "create_theme",
+            json!({"look": "aciKcN42", "preset": "violet"}),
+        ),
+    ]) else {
+        return;
+    };
+    let (made, error) = text(&answers[0]);
+    assert!(!error, "{made}");
+    let made: Value = serde_json::from_str(made).unwrap();
+    let registry = |name: &str| -> Value {
+        let path = root().join(format!("registry/{name}.json"));
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    };
+    // The registry's own items, in one file, and the look's font.
+    assert_eq!(
+        made["cssVars"]["light"]["primary"],
+        registry("paper")["cssVars"]["light"]["primary"]
+    );
+    assert_eq!(
+        made["cssVars"]["theme"]["card-radius"],
+        registry("editorial")["cssVars"]["theme"]["card-radius"]
+    );
+    for (name, value) in registry("compact")["cssVars"]["theme"].as_object().unwrap() {
+        assert_eq!(&made["cssVars"]["theme"][name], value, "{name}");
+    }
+    assert!(made["cssVars"]["theme"]["font-sans"].is_string());
+
+    let (edited, error) = text(&answers[1]);
+    assert!(!error, "{edited}");
+    let edited: Value = serde_json::from_str(edited).unwrap();
+    assert_eq!(edited["cssVars"]["theme"]["radius"], "9px");
+    assert_eq!(edited["cssVars"]["light"], made["cssVars"]["light"]);
+    assert!(text(&answers[2]).1);
+    assert!(text(&answers[3]).1);
+}
+
+#[test]
 fn theme_checks_reject_invalid_shapes_values_and_references_in_the_right_section() {
     let code = r##"{
   "cssVars": {

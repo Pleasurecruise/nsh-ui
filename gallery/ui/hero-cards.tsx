@@ -1,7 +1,7 @@
 // The cards around the hero's sheet (`hero-demo.tsx`), each the library's
 // components: who has the invoice open (an avatar group), where its amount
-// falls among the quarter's (a slider over a histogram, its value in a
-// bubble) and the month's collections (a progress bar). They float over the
+// falls among the quarter's (a slider over a histogram, its value rolling in
+// a bubble) and the month's collections (a progress bar). They float over the
 // sheet's edges, lean away from the pointer a little (`pointer`, from the
 // page), and come and go with the loop. The poster's HTML of them is in
 // `website/src/components/Posters.astro`, from the same data (`hero-data.ts`).
@@ -9,6 +9,8 @@
 import { type JSX, Text, View } from "nsh";
 import { Avatar, AvatarGroup, Card, CardDescription, CardTitle, Progress, Slider } from "nsh-ui";
 import { AMOUNT_MAX, AMOUNT_STEP, amounts, DUE, money, percent, presence, viewers } from "./hero-data";
+import { evenMeasures, numberOf } from "../theme";
+import { RollingNumber } from "./rolling-number";
 import { floatShadow } from "./stage";
 
 export type Pointer = { x: number; y: number } | null;
@@ -86,11 +88,19 @@ export function AmountsCard(props: { width: number; amount: number; onAmount: (v
           step={AMOUNT_STEP}
           histogram={amounts}
           value={props.amount}
-          bubble="always"
-          formatValue={(v) => money(v)}
           onChange={(e) => props.onAmount(e.value as number)}
           accessibilityLabel="Amount against this quarter"
         />
+        {/* The slider's value bubble, drawn here so that its digits roll: the library's (`bubble`) holds text. */}
+        <View
+          class="absolute w-0 items-center"
+          style={{ left: `${(props.amount / AMOUNT_MAX) * 100}%`, bottom: parseFloat(evenMeasures()["control-height"]) / 2 + 8, pointerEvents: "none" }}
+          accessibilityElementsHidden
+        >
+          <View class="shrink-0 bg-foreground px-2 py-1" style={{ borderRadius: Math.max(0, numberOf("slider-bubble-radius")) }}>
+            <RollingNumber text={money(props.amount)} fontSize={12} lineHeight={16} class="text-background" />
+          </View>
+        </View>
       </View>
     </Card>
   );
