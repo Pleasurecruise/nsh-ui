@@ -2,7 +2,7 @@
 // checkbox and radio items, rows of free content with descriptions, a file's
 // overflow menu, sizes and sides.
 
-import { keymap, signal, Text, View } from "nsh";
+import { keymap, platform, signal, Text, View } from "nsh";
 import {
   Badge,
   Button,
@@ -75,7 +75,7 @@ export function DropdownMenuPage() {
         description="An icon-only button opens a row's actions. A submenu opens beside its item (a page of the sheet on a phone); a destructive item turns red when highlighted."
       >
         <Demo class="items-stretch">
-          <View class="w-full max-w-[560px] self-center">
+          <View class="w-full sm:max-w-[560px] self-center">
             {files.map((f, i) => (
               <FileRow name={f.name} note={f.note} last={i === files.length - 1} />
             ))}
@@ -116,7 +116,7 @@ export function DropdownMenuPage() {
         title="Sides"
         description="The placement and align props put the menu on a side of its trigger; it goes to the other side when only that one has room, and slides in from it."
       >
-        <Demo row class="gap-6 py-16">
+        <Demo row class="sm:gap-6 sm:py-16">
           {sides.map((side) => (
             <DropdownMenu
               placement={side}
@@ -188,9 +188,10 @@ export function DropdownMenuPage() {
  */
 function AppHeader(props: { shown: boolean }) {
   const last = signal("");
-  const open = signal(true);
+  // Held open where it is a popup in its scene; on a touch screen it is a sheet over the whole page.
+  const open = signal(platform.desktop);
   return (
-    <View class="w-full min-h-[400px] justify-between">
+    <View class={`w-full justify-between gap-6 ${platform.desktop ? "min-h-[400px]" : ""}`}>
       <View class="flex-row items-center gap-4 rounded-xl border border-border bg-background px-4 py-3">
         <View class="flex-row items-center gap-2">
           <View class="size-7 items-center justify-center rounded-md bg-primary">

@@ -17,6 +17,7 @@ import {
 } from "nsh-ui";
 import { Bold, Glyph, Italic, Strikethrough, Underline } from "../ui/icons";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const variants: { variant: ButtonVariant; label: string }[] = [
@@ -85,9 +86,11 @@ export function ButtonPage() {
               <Button size={size} variant="outline" icon="plus">
                 <Text>New file</Text>
               </Button>
-              <Button size={size} variant="secondary" iconEnd="chevron-down">
-                <Text>Options</Text>
-              </Button>
+              <If when={!narrow()}>
+                <Button size={size} variant="secondary" iconEnd="chevron-down">
+                  <Text>Options</Text>
+                </Button>
+              </If>
               <Button size={size} variant="outline" iconOnly icon="plus" accessibilityLabel="Add" />
             </Row>
           ))}
@@ -156,7 +159,7 @@ export function ButtonPage() {
           </Demo>
           <Demo row label="Disabled in colors of its own (button-presentation-disabled 1, button-opacity-disabled 1)">
             <ThemeScope
-              class="flex-row flex-wrap gap-2"
+              class="w-full flex-row flex-wrap justify-center gap-2"
               tokens={{ "button-presentation-disabled": "1", "button-opacity-disabled": "1" }}
             >
               {variants.map(({ variant, label }) => (
@@ -184,8 +187,8 @@ export function ButtonPage() {
       </Section>
 
       <Section title="At work" description="A destructive action and its way out, at the end of a card.">
-        <Demo>
-          <Card class="w-full max-w-[420px]">
+        <Demo phone="flush">
+          <Card class="w-full sm:max-w-[420px]">
             <CardHeader>
               <CardTitle>
                 <Text>Delete project</Text>

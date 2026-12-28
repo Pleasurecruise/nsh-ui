@@ -4,7 +4,7 @@
 // windows keep the panel in place while the preview scrolls; narrow ones
 // stack them.
 
-import { Clipboard, Scroll, signal, Text, View, windowSize, type JSX } from "nsh";
+import { Clipboard, computed, Scroll, signal, Text, View, windowSize, type JSX } from "nsh";
 import { Badge, Button, Input, Separator, Slider, Tabs, TabsList, TabsTrigger, ThemeScope } from "nsh-ui";
 import { ChevronDown, ChevronRight, FileText } from "nsh-icon-lucide";
 import {
@@ -29,13 +29,18 @@ import {
   themeJson,
 } from "../theme";
 import { ColorEdit } from "../ui/color-edit";
+import { framed, previewing } from "../preview";
 import { Glyph, RotateCcw } from "../ui/icons";
 import { NotificationsCard, PlanCard } from "../ui/showcase";
 import { Code as Source } from "../ui/code";
+import { PhonePane, ViewportSwitch } from "../ui/phone";
+import { PhoneStudio } from "../ui/phone-studio";
+import { SWITCH_RISE } from "../ui/screen";
 import { DISPLAY, gutter, site } from "../ui/site";
 import { cardStyle, focusRing, ink, Kicker } from "../ui/site-ui";
 import { Stage } from "../ui/stage";
 import { NumberEdit } from "../ui/tokens";
+import { arrive, GLIDE, switchKey } from "../ui/viewport-motion";
 import { densityLabel, DensityTiles, presetLabel, PresetSwatches } from "../ui/theme-picker";
 
 /** The colors a scope demo sets: a blue brand and square corners. */
@@ -49,13 +54,16 @@ const brandScope = {
 const PANEL = 372;
 
 /** The panel beside the preview (wide windows) or above it (narrow ones). */
-const split = () => windowSize().width >= 1080;
+const split = computed(() => windowSize().width >= 1080);
 
 /** The width the preview column has. */
 const mainWidth = () =>
   split() ? Math.min(1120, windowSize().width - PANEL - 2 * 56) : Math.min(1200, windowSize().width - 2 * gutter());
 
 const phone = () => mainWidth() < 600;
+
+/** Whether the preview is the phone: only beside the panel, which would push it out of sight. */
+const onPhone = computed(() => split() && previewing());
 
 // ---------------------------------------------------------------- the file
 
@@ -463,7 +471,7 @@ function Heading(props: { eyebrow: string; title: string; lead: string; size?: n
 function Intro() {
   const size = () => (phone() ? 38 : 56);
   return (
-    <View class="gap-5">
+    <View class="gap-5" style={arrive({ rise: 0 })}>
       <Kicker>Theme studio</Kicker>
       <Text
         style={{ fontFamily: DISPLAY, color: site().ink, fontSize: size(), lineHeight: Math.round(size() * 1.06), fontWeight: "650", letterSpacing: -size() * 0.032 }}
@@ -632,7 +640,9 @@ function PreviewColumn() {
   const gap = () => (phone() ? 72 : 112);
   return (
     <View style={{ width: mainWidth(), gap: gap() }}>
-      <Stage width={mainWidth()} presets={false} below={<StageCards width={mainWidth()} />} />
+      <View style={arrive({ rise: 24, delay: 80 })}>
+        <Stage width={mainWidth()} presets={false} below={<StageCards width={mainWidth()} />} />
+      </View>
       <Export />
       <Scopes />
     </View>
@@ -640,6 +650,7 @@ function PreviewColumn() {
 }
 
 export function CustomizePage() {
+  if (framed()) return <PhoneStudio />;
   return (
     <>
       {split() ? (
@@ -649,12 +660,20 @@ export function CustomizePage() {
               <PanelBody />
             </Scroll>
           </View>
-          <Scroll class="flex-1" contentClass="items-center">
-            <View style={{ width: mainWidth(), paddingTop: 72, paddingBottom: 96, gap: 56 }}>
-              <Intro />
-              <PreviewColumn />
-            </View>
-          </Scroll>
+          {onPhone() ? (
+            // The panel says what there is to say: the rest is the stage.
+            <PhonePane left={PANEL} alone />
+          ) : (
+            <Scroll class="flex-1" contentClass="items-center">
+              <View style={{ width: mainWidth(), paddingTop: 72, paddingBottom: 96, gap: 56 }}>
+                <Intro />
+                <PreviewColumn />
+                <View class="absolute right-0" style={{ top: 72 - SWITCH_RISE }} sharedElement={switchKey()} sharedTransition={GLIDE}>
+                  <ViewportSwitch />
+                </View>
+              </View>
+            </Scroll>
+          )}
         </View>
       ) : (
         <Scroll class="flex-1" contentClass="items-center">

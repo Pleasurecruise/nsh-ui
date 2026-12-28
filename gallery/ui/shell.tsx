@@ -4,7 +4,7 @@
 // (with the way back to Native Shell) and the link to the components, then
 // the theme, the appearance and GitHub.
 
-import { keymap, openUrl, platform, Scroll, signal, Text, View, type JSX } from "nsh";
+import { computed, keymap, openUrl, platform, safeArea, Scroll, signal, Text, View, type JSX } from "nsh";
 import { TitleBar, Sheet } from "nsh/base";
 import { Head } from "nsh/web";
 import {
@@ -21,12 +21,15 @@ import {
 } from "nsh-ui";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronsUpDown } from "nsh-icon-lucide";
 import { catalog, componentPages, type PageEntry, pageById } from "../catalog";
+import { framed, previewing, reportSection, startSections } from "../preview";
 import { navigate, route, solo } from "../router";
 import { appearance, type Appearance, chooseAppearance, colorPreset, cssColor, numberOf } from "../theme";
 import { Brand, Logo, PRODUCT, StageBadge } from "./brand";
 import { GalleryToaster } from "./toaster";
 import { kinds, pageKind } from "./kinds";
-import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, SIDEBAR_WIDTH, tiny } from "./screen";
+import { PhonePane, StatusBar } from "./phone";
+import { BAR, NavigationBar, phoneGround } from "./phone-app";
+import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny } from "./screen";
 import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { DensityTiles, densityLabel, PresetSwatch, PresetSwatches, presetLabel } from "./theme-picker";
 import { DISPLAY, NSH_SITE, REPOSITORY, site } from "./site";
@@ -503,10 +506,57 @@ function Pager(props: { id: string }) {
   const prev = () => navPages[index() - 1];
   const next = () => navPages[index() + 1];
   return (
-    <View class="flex-row gap-4" style={{ marginTop: 96 }}>
+    <View class="flex-row gap-4">
       {prev() ? <PagerLink page={prev()!} /> : <View class="flex-1" />}
       {next() ? <PagerLink page={next()!} next /> : <View class="flex-1" />}
     </View>
+  );
+}
+
+/** The pages before and after, as the two ends of one line: the pager in the phone preview's column. */
+function PagerLine(props: { id: string }) {
+  const index = () => navPages.findIndex((p) => p.id === props.id);
+  const link = (page: PageEntry | undefined, next: boolean) =>
+    page ? (
+      <View
+        class={`gap-0.5 rounded-md ${next ? "items-end" : "items-start"} ${focusRing}`}
+        role="link"
+        accessibilityLabel={`${next ? "Next" : "Previous"}: ${page.label}`}
+        style={{ cursor: "pointer" }}
+        hoverStyle={{ opacity: 0.7 }}
+        onPress={() => navigate(page.id)}
+      >
+        <Text style={{ color: site().faint, fontSize: 12 }}>{next ? "Next" : "Previous"}</Text>
+        <View class="flex-row items-center gap-1.5">
+          <If when={!next}>
+            <Glyph icon={ArrowLeft} size={13} class={ink(site().muted)} />
+          </If>
+          <Text style={{ color: site().ink, fontSize: 13.5, fontWeight: "550" }}>{page.label}</Text>
+          <If when={next}>
+            <Glyph icon={ArrowRight} size={13} class={ink(site().muted)} />
+          </If>
+        </View>
+      </View>
+    ) : (
+      <View />
+    );
+  return (
+    <View class="flex-row justify-between gap-3">
+      {(() => link(navPages[index() - 1], false))()}
+      {(() => link(navPages[index() + 1], true))()}
+    </View>
+  );
+}
+
+/** The current page's head beside the phone that shows the rest of it, which stays as the visitor moves between pages. */
+function PreviewContent() {
+  return (
+    <PhonePane left={compact() ? 0 : SIDEBAR_WIDTH} foot={<PagerLine id={route()} />}>
+      {(() => {
+        const Current = pageById(route()).page;
+        return <Current />;
+      })()}
+    </PhonePane>
   );
 }
 
@@ -517,6 +567,7 @@ function Content() {
         const entry = pageById(route());
         const Current = entry.page;
         pageScroll.set(0);
+        if (framed()) startSections();
         // The theme studio lays out its own scrolling panes, on the site's ground.
         if (entry.id === "customize") {
           return (
@@ -541,23 +592,28 @@ function Content() {
         return (
           <Scroll
             class="flex-1"
-            style={{ backgroundColor: site().ground }}
+            style={{ backgroundColor: framed() ? phoneGround() : site().ground }}
             contentClass="items-center"
             scrollEventThrottle={100}
-            onScroll={(e) => pageScroll.set(e.offset.y)}
+            onScroll={(e) => {
+              pageScroll.set(e.offset.y);
+              if (framed()) reportSection(safeArea().top + BAR, e.offset.y > 0 && e.offset.y + e.size.height >= e.contentSize.height - 2);
+            }}
           >
             <View
               class="w-full"
               style={{
                 maxWidth: entry.wide ? 1280 : PAGE_WIDTH,
                 paddingHorizontal: pagePadding(),
-                paddingTop: compact() ? 36 : 56,
+                paddingTop: pageTop(),
                 paddingBottom: 64,
               }}
             >
               <Current />
               <If when={!solo()}>
-                <Pager id={entry.id} />
+                <View style={{ marginTop: 96 }}>
+                  <Pager id={entry.id} />
+                </View>
               </If>
             </View>
           </Scroll>
@@ -578,11 +634,20 @@ const titleOf = (id: string) => (id === "home" ? PRODUCT : `${pageById(id).label
 
 export function Shell(): JSX.Element {
   const menu = signal(false);
+  // Computed, so the phone stays as the page changes: made again, its frame would load the app again.
+  const onPhone = computed(() => previewing() && !fullBleed(route()));
   return (
-    <View class="flex-1" style={{ backgroundColor: site().ground }} onKeyDown={() => keyboardUsed.set(true)}>
+    <View class="flex-1" style={{ backgroundColor: framed() ? phoneGround() : site().ground }} onKeyDown={() => keyboardUsed.set(true)}>
       <Head title={titleOf(route())} />
       <If when={!solo()}>
         <Header onMenu={() => menu.set(true)} />
+      </If>
+      <If when={framed()}>
+        <StatusBar />
+        {/* The studio's app has a head of its own. */}
+        <If when={route() !== "customize"}>
+          <NavigationBar />
+        </If>
       </If>
       <View class="flex-1 flex-row">
         <If when={!solo() && !compact() && !fullBleed(route())}>
@@ -590,7 +655,7 @@ export function Shell(): JSX.Element {
             <Sidebar class="flex-1" />
           </View>
         </If>
-        <Content />
+        {onPhone() ? <PreviewContent /> : <Content />}
       </View>
       <If when={!solo() && compact()}>
         <Sheet

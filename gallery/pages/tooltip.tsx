@@ -34,7 +34,7 @@ export function TooltipPage() {
       </Demo>
 
       <Section title="Sides" description="Shown here held open. A tooltip flips to the other side when only that one has room.">
-        <Demo row texture="grid" class="gap-x-24 gap-y-20 py-20" inView={sides.set}>
+        <Demo row texture="dots" class="gap-x-24 gap-y-20 py-20" inView={sides.set}>
           {placements.map((p) => (
             <Button
               variant="outline"
@@ -83,7 +83,7 @@ export function TooltipPage() {
         </Demos>
       </Section>
 
-      <Section title="Delay" description="The tooltip-delay token (500) by default. Once one shows, the next shows at once as the pointer moves along. 0 for what the user is there to read.">
+      <Section desktop title="Delay" description="The tooltip-delay token (500) by default. Once one shows, the next shows at once as the pointer moves along. 0 for what the user is there to read.">
         <Demo row>
           {delays.map((d) => (
             <Button
@@ -154,7 +154,7 @@ function Toolbar(props: { shown: boolean }) {
           }
         />
       ))}
-      <Separator orientation="vertical" class="mx-1 h-5" />
+      <Separator orientation="vertical" class="mx-1 h-5 self-center" />
       <Button variant="ghost" size="sm" iconEnd="chevron-down">
         <Text>More</Text>
       </Button>

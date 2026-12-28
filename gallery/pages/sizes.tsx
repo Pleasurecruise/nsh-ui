@@ -83,7 +83,7 @@ export function SizesPage() {
                   <Button size={size}>
                     <Text>Save</Text>
                   </Button>
-                  <View class="w-32">
+                  <View class="w-24 sm:w-32">
                     <Input size={size} placeholder="Search" accessibilityLabel={`Search, ${size}`} />
                   </View>
                   <Checkbox size={size} checked={checked()} onChange={(e) => checked.set(e.checked)} accessibilityLabel={`Checkbox, ${size}`} />
@@ -130,8 +130,8 @@ export function SizesPage() {
               <If when={i > 0}>
                 <View class="h-px bg-border" />
               </If>
-              <View class="h-12 flex-row items-center gap-4 px-5">
-                <Text class="w-40 font-mono text-xs text-foreground">{l.name}</Text>
+              <View class="min-h-12 flex-row items-center gap-4 px-5 py-2">
+                <Text class="w-32 sm:w-40 font-mono text-xs text-foreground">{l.name}</Text>
                 <Text class="flex-1 text-sm text-muted-foreground">{l.note}</Text>
                 <Text class="font-mono text-xs tabular-nums text-foreground">{formatValue(l.name)}</Text>
               </View>

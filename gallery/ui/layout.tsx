@@ -5,53 +5,107 @@
 // edit recolors the demos and never the page around them.
 
 import { effect, Text, View, type JSX, type ViewRef, windowSize } from "nsh";
+import { ThemeScope } from "nsh-ui";
 import { route } from "../router";
 import { pageKind } from "./kinds";
-import { narrow, pageScroll } from "./screen";
+import { canPreview, framed, markSection, previewing } from "../preview";
+import { HEADER, narrow, pageScroll, SWITCH_RISE } from "./screen";
+import { LargeTitle } from "./phone-app";
+import { ViewportSwitch } from "./phone";
 import { DISPLAY, site } from "./site";
 import { Kicker } from "./site-ui";
-import { cssColor } from "../theme";
+import { Ground } from "./ground";
+import { arrive, GLIDE, shared, switchKey } from "./viewport-motion";
+import { numberOf } from "../theme";
 
 /**
  * A page: a short line (the component's kind on a component's page), its
- * title and one sentence under it, then its sections.
+ * title and one sentence under it, then its sections. On the phone
+ * (`preview.ts`) the two are apart: the head stays on the page, the sections
+ * are on the phone's screen.
  */
 export function Page(props: { title: string; description: string; eyebrow?: string; children?: JSX.Element }) {
-  const kicker = () => (props.eyebrow === "Components" ? pageKind(route()) : props.eyebrow);
-  const size = () => (narrow() ? 32 : 40);
   return (
-    <View style={{ gap: narrow() ? 40 : 56 }}>
-      <View class="gap-4">
-        <If when={kicker()}>
-          <Kicker>{kicker()!}</Kicker>
-        </If>
-        <View class="gap-3">
-          <Text
-            style={{
-              fontFamily: DISPLAY,
-              color: site().ink,
-              fontSize: size(),
-              lineHeight: Math.round(size() * 1.1),
-              fontWeight: "650",
-              letterSpacing: -size() * 0.03,
-            }}
-          >
-            {props.title}
-          </Text>
-          <Text style={{ color: site().muted, fontSize: narrow() ? 15.5 : 16.5, lineHeight: narrow() ? 24 : 27, maxWidth: 600 }}>
-            {props.description}
-          </Text>
-        </View>
-      </View>
-      {props.children}
+    <View style={{ gap: framed() ? 28 : narrow() ? 40 : 56 }}>
+      <If when={framed()}>
+        <SectionMark title="Overview" />
+        {/* A page that opens with a heading keeps the sections' gap under its title. */}
+        <LargeTitle class={props.eyebrow === "Components" ? "-mb-3" : ""}>{props.title}</LargeTitle>
+      </If>
+      <If when={!framed()}>
+        <PageHead title={props.title} description={props.description} eyebrow={props.eyebrow} />
+      </If>
+      <If when={!previewing()}>{props.children}</If>
     </View>
   );
 }
 
-/** A section: a heading, a sentence, and what it shows. */
-export function Section(props: { title: string; description?: string; children?: JSX.Element; class?: string }) {
+function PageHead(props: { title: string; description: string; eyebrow?: string }) {
+  const kicker = () => (props.eyebrow === "Components" ? pageKind(route()) : props.eyebrow);
+  const size = () => (narrow() ? 32 : 40);
+  const leadIn = arrive({ rise: 0, delay: 80 });
   return (
-    <View class={`gap-6 ${props.class ?? ""}`}>
+    <View class="gap-4">
+      <If when={kicker()}>
+        <View class="self-start" sharedElement={shared("kicker")} sharedTransition={GLIDE}>
+          <Kicker>{kicker()!}</Kicker>
+        </View>
+      </If>
+      <View class="gap-3">
+        <Text
+          class="self-start"
+          sharedElement={shared("title")}
+          sharedTransition={GLIDE}
+          style={{
+            fontFamily: DISPLAY,
+            color: site().ink,
+            fontSize: size(),
+            lineHeight: Math.round(size() * 1.1),
+            fontWeight: "650",
+            letterSpacing: -size() * 0.03,
+          }}
+        >
+          {props.title}
+        </Text>
+        <Text style={{ ...leadIn, color: site().muted, fontSize: previewing() ? 15 : narrow() ? 15.5 : 16.5, lineHeight: narrow() || previewing() ? 24 : 27, maxWidth: 600 }}>
+          {props.description}
+        </Text>
+      </View>
+      {/* The phone's pane places its own, where this one was. */}
+      <If when={canPreview() && !previewing()}>
+        <View class="absolute right-0" style={{ top: -SWITCH_RISE }} sharedElement={switchKey()} sharedTransition={GLIDE}>
+          <ViewportSwitch />
+        </View>
+      </If>
+    </View>
+  );
+}
+
+/** On the phone: where a section starts for the list beside it, a little over its heading. It takes no room. */
+function SectionMark(props: { title: string }) {
+  return <View ref={markSection(props.title)} class="absolute left-0 h-px w-px" style={{ top: -12 }} />;
+}
+
+/**
+ * A section: a heading, a sentence, and what it shows. On the phone the heading alone, as an app heads a group: the
+ * sentences are about the API and the keyboard, and the desktop's page has them. `desktop`: a section for that page alone (what
+ * a phone shows nothing of).
+ */
+export function Section(props: { title: string; description?: string; desktop?: boolean; children?: JSX.Element; class?: string }) {
+  if (framed()) {
+    if (props.desktop) return null;
+    return (
+      <View class={`gap-3 ${props.class ?? ""}`}>
+        <SectionMark title={props.title} />
+        <Text class="px-4 text-foreground" style={{ fontSize: 20, lineHeight: 25, fontWeight: "600", letterSpacing: -0.4 }}>
+          {props.title}
+        </Text>
+        {props.children}
+      </View>
+    );
+  }
+  return (
+    <View class={`gap-6 ${props.class ?? ""}`} style={arrive({ rise: 20, delay: 80 })}>
       <View class="gap-2">
         <Text
           style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 22, lineHeight: 28, fontWeight: "600", letterSpacing: -0.5 }}
@@ -67,30 +121,45 @@ export function Section(props: { title: string; description?: string; children?:
   );
 }
 
-/** The header's height (`h-14`). */
-const HEADER = 56;
+/** A group's corner on the phone. */
+const GROUP_RADIUS = 16;
+
+/** What draws the page's background itself is on a group here: it takes the group's, as it does in a Card. */
+const grouped = { "calendar-background": "#00000000", "field-separator-content-background": "var(--card)" };
+
+/** A Card that is a phone's whole group: the group has the corner, and the page under it the contrast. */
+const flush = { ...grouped, "card-border": "#00000000", "card-shadow": 0, "card-radius": "0px", "card-padding": "16px", "card-gap": "20px" };
+
+/** A Card within a group's padding. */
+const flat = { ...flush, "card-padding": "0px" };
+
+/**
+ * A scene's caption on the phone: none with code in it (a prop, a class, a value), without the tokens a sentence ends
+ * with, and starting as a sentence does, except with a size's name.
+ */
+const phoneCaption = (label?: string) => {
+  const said = label?.replace(/ \([^)]*[-\d][^)]*\)$/, "");
+  if (!said || /[={[]|[a-z][A-Z]|[a-z]\.[a-z]|\b[a-z]+-\d|^[a-z]+-[a-z]+\b/.test(said)) return undefined;
+  return /^(xs|sm|md|lg)\b/.test(said) ? said : said[0].toUpperCase() + said.slice(1);
+};
+
+/** A panel's padding: on the phone the group's, so its content starts where the headings do. */
+export const pad = (classes: string) => (framed() ? "p-4" : classes);
+
+/** The classes of a panel's own edge (`rounded-xl border border-border`): none on the phone, where its scene is the edge (`phone="flush"`). */
+export const edge = (classes: string) => (framed() ? "" : classes);
+
+/** A panel of the page itself, outside any scene: with its edge, or a group on the phone. */
+export const panel = () => (framed() ? "overflow-hidden rounded-[16px] bg-card" : "rounded-xl border border-border");
 
 /** The scenes' frame: its corner, and a soft neutral shadow under its edge. */
 const RADIUS = 14;
 const SHADOW = "0 1px 2px #0000000a, 0 4px 16px -8px #00000014";
 
 /**
- * The grid a scene may ask for (`texture="grid"`): a faint one in the theme's foreground over its background, a step
- * of 24. Only for a lone floating element (a tooltip, a popover, one control): anything with rows or edges of its own
- * stays on the plain ground, where the grid's lines would fight its own.
- */
-const grid = () => {
-  const line = `${cssColor("foreground").slice(0, 7)}09`;
-  return [
-    `repeating-linear-gradient(90deg, ${line} 0px, ${line} 1px, transparent 1px, transparent 24px)`,
-    `repeating-linear-gradient(0deg, ${line} 0px, ${line} 1px, transparent 1px, transparent 24px)`,
-  ].join(", ");
-};
-
-/**
  * A scene: the components on the theme's background (or the class a page gives it), in the site's frame (a
  * hairline, a soft shadow), with its caption (`label`) in the frame's foot. The ground is plain unless the scene
- * asks for the grid (`texture`).
+ * asks for the dots (`texture`).
  * `hero` is the large one at the top of a component page.
  */
 export function Demo(props: {
@@ -99,46 +168,88 @@ export function Demo(props: {
   hero?: boolean;
   label?: string;
   row?: boolean;
-  /** The scene's ground: plain (the default), or the faint grid, for a lone floating element only. */
-  texture?: "grid";
+  /**
+   * What stands in for the scene's frame on the phone, where a frame around a card around a field would leave the
+   * field no room. `"flush"`: the content is one panel (a Card, a list with an edge: `edge`) and becomes the group.
+   * `"flat"`: a group with its padding, any Card in it without an edge or padding of its own.
+   * `"backed"`: one translucent surface (an alert's tint) on the page, over the groups' color rather than the page's.
+   * `"bare"`: it is surfaces of its own (alerts, several cards) and stands on the page.
+   */
+  phone?: "flush" | "flat" | "bare" | "backed";
+  /**
+   * The scene's ground: plain (the default), or the phone's stage's, tinted with faint dots (`Ground`). Only for a lone
+   * floating element (a tooltip, a popover, one control): anything with rows or edges of its own stays on the plain one.
+   */
+  texture?: "dots";
   /**
    * Told whether the scene's top is in the window (below the header), as the page scrolls: a scene holding a layer
    * open shows it only then, so the layer never stays at the window's edge or over the header.
    */
   inView?: (shown: boolean) => void;
 }) {
-  let scene: ViewRef | undefined;
+  let sceneRef: ViewRef | undefined;
   if (props.inView) {
     const report = props.inView;
     effect(() => {
       pageScroll();
       const height = windowSize().height;
-      scene?.measure().then((m) => {
-        if (m) report(m.pagePosition.y > HEADER - 16 && m.pagePosition.y < height - 64);
+      sceneRef?.measure().then((m) => {
+        if (m) report(m.pagePosition.y > (framed() ? 90 : HEADER - 16) && m.pagePosition.y < height - 64);
       });
     });
+  }
+  if (framed()) {
+    const { phone } = props;
+    const onPage = phone === "bare" || phone === "backed";
+    const caption = () => phoneCaption(props.label);
+    const scene = () => (
+      <View
+        class={`items-center justify-center ${
+          onPage ? (phone === "backed" ? "overflow-hidden bg-card" : "") : `overflow-hidden bg-card ${phone === "flush" ? "" : props.hero ? "min-h-[132px] px-4 py-6" : "min-h-[76px] p-4"}`
+        } ${props.row ? "flex-row flex-wrap content-center gap-3" : "gap-3"} ${onPage ? "items-stretch" : (props.class ?? "")}`}
+        style={{ borderRadius: phone === "bare" ? 0 : phone === "backed" ? numberOf("alert-radius") : GROUP_RADIUS }}
+      >
+        <If when={props.texture === "dots"}>
+          <Ground />
+        </If>
+        {props.children}
+      </View>
+    );
+    return (
+      <View ref={(r: ViewRef) => (sceneRef = r)} class="gap-2">
+        {onPage ? scene() : <ThemeScope tokens={phone === "flush" ? flush : phone === "flat" ? flat : grouped}>{scene()}</ThemeScope>}
+        <If when={caption()}>
+          <Text class="px-4 text-muted-foreground" style={{ fontSize: 13, lineHeight: 18 }}>
+            {caption()!}
+          </Text>
+        </If>
+      </View>
+    );
   }
   const s = () => site();
   // Inside the edge: the fills turn with the frame's corners.
   const inner = RADIUS - 1;
+  const arriving = props.hero ? arrive({ rise: 24, delay: 40 }) : undefined;
   return (
     <View
       class="flex-1 min-w-[240px]"
-      style={{ borderRadius: RADIUS, borderWidth: 1, borderColor: s().border, boxShadow: SHADOW, backgroundColor: s().band }}
-      ref={(r: ViewRef) => (scene = r)}
+      style={{ ...arriving, borderRadius: RADIUS, borderWidth: 1, borderColor: s().border, boxShadow: SHADOW, backgroundColor: s().band }}
+      ref={(r: ViewRef) => (sceneRef = r)}
     >
       <View
         class={`flex-1 items-center justify-center bg-background ${
           props.hero ? `min-h-[216px] ${narrow() ? "p-5" : "px-10 py-12"}` : `min-h-[148px] ${narrow() ? "p-4" : "p-7"}`
         } ${props.row ? "flex-row flex-wrap content-center gap-3" : "gap-4"} ${props.class ?? ""}`}
         style={{
-          backgroundImage: props.texture === "grid" ? grid() : undefined,
           borderTopLeftRadius: inner,
           borderTopRightRadius: inner,
           borderBottomLeftRadius: props.label ? 0 : inner,
           borderBottomRightRadius: props.label ? 0 : inner,
         }}
       >
+        <If when={props.texture === "dots"}>
+          <Ground radius={inner} bottom={props.label ? 0 : inner} />
+        </If>
         {props.children}
       </View>
       <If when={props.label}>
@@ -163,6 +274,7 @@ export function Demo(props: {
 
 /** Scenes side by side, wrapping to a column when narrow. */
 export function Demos(props: { children?: JSX.Element }) {
+  if (framed()) return <View class="gap-4">{props.children}</View>;
   return <View class="flex-row flex-wrap gap-5">{props.children}</View>;
 }
 
@@ -172,10 +284,10 @@ export function Caption(props: { children: string; class?: string }) {
 }
 
 /** A row of a scene: a muted name at the start (above, at phone widths), the components after it. */
-export function Row(props: { label: string; children?: JSX.Element; class?: string }) {
+export function Row(props: { label: string; children?: JSX.Element; class?: string; labelClass?: string }) {
   return (
-    <View class={`${narrow() ? "gap-2" : "flex-row items-center gap-4"} ${props.class ?? ""}`}>
-      <Text class={`${narrow() ? "" : "w-20"} text-xs text-muted-foreground`}>{props.label}</Text>
+    <View class={`${narrow() ? "w-full gap-2" : "flex-row items-center gap-4"} ${props.class ?? ""}`}>
+      <Text class={`${narrow() ? "" : "w-20"} text-xs text-muted-foreground ${props.labelClass ?? ""}`}>{props.label}</Text>
       <View class="flex-1 flex-row flex-wrap items-center gap-3">{props.children}</View>
     </View>
   );

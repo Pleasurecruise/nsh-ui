@@ -16,10 +16,12 @@ import {
   Separator,
   Switch,
 } from "nsh-ui";
-import { Demo, Demos, Page, Section } from "../ui/layout";
+import { Demo, Demos, edge, Page, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sides = ["top", "right", "bottom", "left"] as const;
+const toward = { top: "self-center", right: "self-start", bottom: "self-center", left: "self-end" };
 const aligns = ["start", "center", "end"] as const;
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -37,15 +39,20 @@ export function PopoverPage() {
       title="Popover"
       description="Rich content in a floating panel next to the button that opened it. A press outside or Escape closes it; on touch screens it stays anchored."
     >
-      <Demo hero texture="grid" class="pb-64 justify-start pt-16" inView={heroShown.set}>
+      <Demo hero texture="dots" class={`justify-start pt-16 ${narrow() ? "pb-72" : "pb-64"}`} inView={heroShown.set}>
         <DimensionsPopover shown={heroShown()} />
       </Demo>
 
       <Section title="Sides and alignment" description="On the trigger's side, flipped to the other when only that one has room; aligned to its start, center or end. Press each.">
         <Demos>
-          <Demo row label="Placement">
+          <Demo row={!narrow()} label="Placement">
             {sides.map((p) => (
-              <Popover placement={p} trigger={<Button variant="outline"><Text>{title(p)}</Text></Button>}>
+              <Popover
+                placement={p}
+                class={narrow() ? "w-52" : ""}
+                // In a phone's column, each at the edge its panel opens away from.
+                trigger={<Button variant="outline" class={narrow() ? toward[p] : ""}><Text>{title(p)}</Text></Button>}
+              >
                 <PopoverHeader>
                   <PopoverTitle>
                     <Text>{`Placed ${p}`}</Text>
@@ -69,10 +76,10 @@ export function PopoverPage() {
 
       <Section title="In a product" description="A share panel from a document's header, and a filter from a list's toolbar. The panel's class or style changes its width and padding.">
         <Demos>
-          <Demo class="items-stretch">
+          <Demo phone="flush" class="items-stretch">
             <ShareScene />
           </Demo>
-          <Demo class="items-stretch">
+          <Demo phone="flush" class="items-stretch">
             <FilterScene />
           </Demo>
         </Demos>
@@ -141,7 +148,7 @@ function DimensionsPopover(props: { shown: boolean }) {
 
 function ShareScene() {
   return (
-    <View class="w-full gap-3 rounded-lg border border-border p-4">
+    <View class={`w-full gap-3 ${edge("rounded-lg border border-border")} p-4`}>
       <View class="flex-row items-center gap-3">
         <View class="flex-1 gap-0.5">
           <Text class="text-sm font-medium text-foreground">Q3 planning</Text>
@@ -193,7 +200,7 @@ function ShareScene() {
 function FilterScene() {
   const picked = signal<string[]>(["In progress", "In review"]);
   return (
-    <View class="w-full gap-3 rounded-lg border border-border p-4">
+    <View class={`w-full gap-3 ${edge("rounded-lg border border-border")} p-4`}>
       <View class="flex-row items-center gap-2">
         <Text class="flex-1 text-sm font-medium text-foreground">Issues</Text>
         <Popover
@@ -243,7 +250,7 @@ function ControlledDemo() {
   const open = signal(false);
   const reason = signal("—");
   return (
-    <Demo row class="gap-6 pb-40 pt-12" label={`open: ${open()} · last change: ${reason()}`}>
+    <Demo row class={`gap-6 ${narrow() ? "" : "pb-40 pt-12"}`} label={`open: ${open()} · last change: ${reason()}`}>
       <Popover
         open={open()}
         onOpenChange={(e) => {

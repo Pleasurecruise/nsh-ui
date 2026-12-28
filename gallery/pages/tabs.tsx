@@ -27,6 +27,7 @@ import {
 } from "nsh-ui";
 import { numberOf } from "../theme";
 import { Demo, Demos, Page, Row, Section } from "../ui/layout";
+import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
@@ -52,7 +53,7 @@ export function TabsPage() {
       title="Tabs"
       description="Views of one page, one shown at a time: a list of triggers and a panel for each. A pill on a muted track, or a line under the chosen tab; horizontal or vertical."
     >
-      <Demo hero>
+      <Demo phone="flat" hero>
         <AccountTabs />
       </Demo>
 
@@ -116,9 +117,11 @@ export function TabsPage() {
                   ))}
                 </TabsList>
               </Tabs>
-              <Button size={size} variant="outline">
-                <Text>Export</Text>
-              </Button>
+              <If when={!narrow()}>
+                <Button size={size} variant="outline">
+                  <Text>Export</Text>
+                </Button>
+              </If>
             </Row>
           ))}
         </Demo>
@@ -201,7 +204,7 @@ export function TabsPage() {
 /** Account and password cards, one tab each. */
 function AccountTabs() {
   return (
-    <Tabs defaultValue="account" class="w-full max-w-[400px] gap-3">
+    <Tabs defaultValue="account" class="w-full sm:max-w-[400px] gap-3">
       <TabsList accessibilityLabel="Settings">
         <TabsTrigger value="account">
           <Text>Account</Text>
@@ -281,7 +284,7 @@ function ProjectTabs() {
   return (
     <Demo class="items-stretch justify-start">
       <Tabs defaultValue="overview" class="w-full gap-4">
-        <TabsList variant="line" accessibilityLabel="Project">
+        <TabsList variant="line" overflow="scroll" accessibilityLabel="Project">
           <TabsTrigger value="overview" icon="layout-dashboard">
             <Text>Overview</Text>
           </TabsTrigger>
@@ -331,7 +334,7 @@ function FilesDemo() {
   return (
     <Demo label={`${open().length} open`} class="items-stretch justify-start">
       <Tabs value={tab()} onChange={(e) => tab.set(e.value)} class="w-full">
-        <TabsList variant="enclosed" accessibilityLabel="Open files" class="w-full">
+        <TabsList variant="enclosed" overflow="scroll" accessibilityLabel="Open files" class="w-full">
           {open().map((name) => (
             <TabsTrigger value={name} onClose={() => close(name)}>
               <Text>{name}</Text>
@@ -509,7 +512,7 @@ function MetricDemo() {
     { value: "overdue", label: "Overdue", count: "3" },
   ];
   return (
-    <View class="w-full max-w-[560px] gap-3 self-center">
+    <View class="w-full sm:max-w-[560px] gap-3 self-center">
       <Tabs value={queue()} onChange={(e) => queue.set(e.value)}>
         <TabsList variant="metric" accessibilityLabel="Queues">
           {queues.map((q) => (

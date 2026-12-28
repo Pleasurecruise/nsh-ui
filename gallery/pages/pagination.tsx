@@ -3,7 +3,7 @@
 
 import { signal, Text, View } from "nsh";
 import { Pagination, type Size } from "nsh-ui";
-import { Demo, Page, Row, Section } from "../ui/layout";
+import { Demo, Page, Row, Section, edge } from "../ui/layout";
 import { narrow } from "../ui/screen";
 import { TokensSection } from "../ui/tokens";
 
@@ -44,7 +44,7 @@ export function PaginationPage() {
 
       <Section title="Disabled" description="No item takes a press or the focus while the results load.">
         <Demo class="items-stretch">
-          <Pagination page={3} totalPages={12} disabled accessibilityLabel="Results pages, loading" />
+          <Pagination page={3} totalPages={narrow() ? 5 : 12} disabled accessibilityLabel="Results pages, loading" />
         </Demo>
       </Section>
 
@@ -58,17 +58,21 @@ function HeroDemo() {
   const shown = () => results.slice((page() - 1) * perPage, page() * perPage);
   return (
     <Demo hero class="items-stretch">
-      <View class="w-full max-w-[560px] self-center gap-6">
+      <View class="w-full sm:max-w-[560px] self-center gap-6">
         <Text class="-mb-3 text-sm text-muted-foreground">{`${results.length} results · page ${page()} of ${pages}`}</Text>
-        <View class="rounded-lg border border-border">
+        <View class={edge("rounded-lg border border-border")}>
           {shown().map((r) => (
-            <View class="gap-0.5 border-b border-border px-4 py-3 last:border-b-0">
+            <View class={`gap-0.5 border-b border-border ${edge("px-4")} py-3 last:border-b-0`}>
               <Text class="text-sm font-medium text-foreground">{r.title}</Text>
               <Text class="text-xs text-muted-foreground">{r.detail}</Text>
             </View>
           ))}
         </View>
-        <Pagination page={page()} totalPages={pages} visiblePages={narrow() ? 5 : 7} onChange={({ page: next }) => page.set(next)} accessibilityLabel="Results pages" />
+        <Pagination page={page()} totalPages={pages} compact={narrow()} visiblePages={7} onChange={({ page: next }) => page.set(next)} accessibilityLabel="Results pages">
+          <If when={narrow()}>
+            <Text class="px-2 text-sm tabular-nums text-muted-foreground">{`${page()} / ${pages}`}</Text>
+          </If>
+        </Pagination>
       </View>
     </Demo>
   );
@@ -78,7 +82,7 @@ function CompactDemo() {
   const page = signal(3);
   return (
     <Demo class="items-stretch">
-      <View class="w-full max-w-[320px] self-center">
+      <View class="w-full sm:max-w-[320px] self-center">
         <Pagination page={page()} totalPages={12} compact onChange={({ page: next }) => page.set(next)} accessibilityLabel="Photos">
           <Text class="px-2 text-sm tabular-nums text-muted-foreground">{`${page()} / 12`}</Text>
         </Pagination>
@@ -93,7 +97,7 @@ function SizedPager(props: { size: Size }) {
     <Pagination
       size={props.size}
       page={page()}
-      totalPages={10}
+      totalPages={narrow() ? 4 : 10}
       class="justify-start"
       onChange={({ page: next }) => page.set(next)}
       accessibilityLabel={`Pages, ${props.size}`}
