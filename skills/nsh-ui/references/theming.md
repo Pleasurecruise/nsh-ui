@@ -9,8 +9,8 @@ its label growing with `size`) are functions in `foundation`, and those function
 ## What NSH provides (the constraints)
 
 - An NSH token is a color (a light and a dark value), a number (points, or unitless) or a font family. Shadows,
-  gradients and easing curves cannot be tokens. Where a style needs one, the component draws it from color tokens that
-  are transparent by default (`button-default-highlight`).
+  gradients and easing curves cannot be tokens. A component's shadow is a level (`card-shadow`), and a
+  style does without the rest: no token is added for one look.
 - A theme file is a `cssVars` object (`theme`, `light` and `dark` sections). `nsh.json`'s `"theme"` names it, over
   `nsh-base`'s default (the `neutral` palette). A name the theme adds is one of the app's own tokens.
 - A surface has one set of tokens, and reading one subscribes: after `setTheme` / `set_tokens`, the bindings that read

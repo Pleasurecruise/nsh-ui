@@ -417,3 +417,12 @@ change reports (E2), that an act is reported once (E5), that a boolean is a stat
 default is neutral (D3), that a required prop is an identifier or the component's whole meaning (D1, D2), that a
 method is an act (M2), where a declared host prop goes (R1), that a part's name is `nsh/base`'s (P2), the spec's
 comparison with `nsh/base` (S3) and the breaking list (V1).
+- **`Button`'s edge and highlight tokens are removed (V1: removing a token).** `button-default-border`,
+  `button-default-highlight` and the same two of `secondary` and `destructive`, which `0.2.0` added, drew the glass of
+  one style, `nsh`: the theme gave the colors, and the library held where the light fell and how it faded. A style is
+  made of tokens every look can use, so they go, with the drawing behind them, and `nsh` does without. Made as the
+  maintainer decided, days after the release that had them. All six were transparent by default, so an app that set
+  none sees no change. Migration:
+  - A theme file, a `ThemeScope` or `set_tokens`: drop the names; buttons draw flat fills. For a button with an edge,
+    use the `outline` variant (`button-outline`, `button-outline-border`, `button-outline-shadow`).
+  - Rust: the constants `BUTTON_*_BORDER` and `BUTTON_*_HIGHLIGHT` of the three variants are gone.

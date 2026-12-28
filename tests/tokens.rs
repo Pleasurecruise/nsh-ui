@@ -951,6 +951,41 @@ fn the_stepper_token_table_is_current() {
     );
 }
 
+/// A registry item's destructive button and badge keep their text readable:
+/// the default fill is 60 % of `destructive` in the dark, which an item with
+/// dark text on it has to override.
+#[test]
+fn registry_items_keep_destructive_text_readable() {
+    use nsh_ui::components::{badge::*, button::*};
+    use nsh_ui::theme::semantic::BACKGROUND;
+    for (path, text) in registry_items() {
+        // An item without colors of its own draws in the defaults.
+        if !text.contains("\"destructive\"") {
+            continue;
+        }
+        let item = nsh_base::Theme::from_json(&text).unwrap().into_tokens();
+        for dark in [false, true] {
+            let color = |token| {
+                let c = resolve_color_in(&item, &[], true, token);
+                if dark { c.dark } else { c.light }
+            };
+            for (fill, ink) in [
+                (BUTTON_DESTRUCTIVE, BUTTON_DESTRUCTIVE_FOREGROUND),
+                (BUTTON_DESTRUCTIVE_HOVER, BUTTON_DESTRUCTIVE_FOREGROUND),
+                (BADGE_DESTRUCTIVE, BADGE_DESTRUCTIVE_FOREGROUND),
+            ] {
+                let fill_drawn = color(BACKGROUND).blend(color(fill));
+                let ratio = fill_drawn.contrast_ratio(fill_drawn.blend(color(ink)));
+                assert!(
+                    ratio >= 4.5,
+                    "{}: {ink:?} on {fill:?}, dark={dark}: {ratio}",
+                    path.display()
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn status_text_meets_body_contrast_on_its_composited_tint() {
     use nsh_ui::components::{alert::*, badge::*};

@@ -7,8 +7,8 @@ its label growing with `size`) are functions in `foundation`, and those function
 ## What NSH provides (the constraints)
 
 - An NSH token is a color (a light and a dark value), a number (points, or unitless) or a font family. Shadows,
-  gradients and easing curves cannot be tokens. Where a style needs one, the component draws it from color tokens that
-  are transparent by default (`button-default-highlight`).
+  gradients and easing curves cannot be tokens. A component's shadow is a level (`card-shadow`), and a
+  style does without the rest: no token is added for one look.
 - A theme file is a `cssVars` object (`theme`, `light` and `dark` sections). `nsh.json`'s `"theme"` names it, over
   `nsh-base`'s default (the `neutral` palette). A name the theme adds is one of the app's own tokens.
 - A surface has one set of tokens, and reading one subscribes: after `setTheme` / `set_tokens`, the bindings that read
@@ -580,8 +580,8 @@ An item is of one of two types, and a color theme goes over a style, so any styl
 | `registry:theme` | Colors, in `cssVars.light` and `cssVars.dark`, the same tokens in both | `longbridge`, `violet`, `blue` |
 
 With neither, an app has the library's defaults: the default sizes and the `neutral` palette (black on white). `nsh` is
-the look of [nsh.dev](https://nsh.dev), complete in one file: capsule buttons of green glass, flat fields, green-gray
-surfaces. With a color theme over it, it keeps its shapes, its surfaces and the glass, in that theme's primary. A color
+the look of [nsh.dev](https://nsh.dev), complete in one file: capsule buttons, flat fields, green-gray surfaces.
+With a color theme over it, it keeps its shapes and its surfaces, in that theme's primary. A color
 theme sets the primary color, the text on it, their sidebar counterparts and the charts; an app tunes the rest with its
 own tokens.
 
