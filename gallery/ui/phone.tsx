@@ -12,6 +12,7 @@ import {
   chooseViewport,
   frameAddress,
   frameReady,
+  phoneLoads,
   phoneSection,
   phoneSections,
   scrollPhone,
@@ -81,7 +82,9 @@ function Phone(props: { scale: number }) {
   phoneSections.set([]);
   // The frame loads once, at the page shown then; it is told of the next ones.
   const address = signal("");
-  const load = () => address.set(untracked(() => frameAddress(route())));
+  const load = () => {
+    if (phoneLoads) address.set(untracked(() => frameAddress(route())));
+  };
   const wait = settle();
   if (wait) {
     const timer = setTimeout(load, wait);
