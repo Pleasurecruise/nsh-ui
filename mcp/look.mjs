@@ -627,7 +627,7 @@ var nsh_default = {
       "stepper-indicator": "var(--secondary)",
       "filter-chip-applied": "var(--secondary)",
       "combobox-chip": "var(--secondary)",
-      kbd: "#060808",
+      kbd: "color-mix(in oklab, var(--foreground) 12%, transparent)",
       dialog: "var(--popover)",
       sheet: "var(--popover)",
       "calendar-day-foreground": "var(--foreground)"
@@ -991,6 +991,7 @@ var soft_default = {
     light: {
       "input-background": "var(--muted)",
       "input-border": "transparent",
+      "file-upload-border": "var(--input)",
       "card-border": "transparent",
       "button-outline": "var(--card)",
       "select-trigger-hover": "var(--accent)",
@@ -1003,6 +1004,7 @@ var soft_default = {
     dark: {
       "input-background": "var(--muted)",
       "input-border": "transparent",
+      "file-upload-border": "var(--input)",
       "card-border": "transparent",
       "button-outline": "transparent",
       "select-trigger-hover": "var(--accent)",

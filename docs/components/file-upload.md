@@ -238,7 +238,7 @@ Values are those of `nsh/base`'s default theme.
 |---|---|---|---|
 | `file-upload` | color | `input-background` |  |
 | `file-upload-hover` | color | `light_dark(accent, input × 50%)` |  |
-| `file-upload-border` | color | `input` |  |
+| `file-upload-border` | color | `input-border` |  |
 | `file-upload-dragging` | color | `light_dark(primary × 5%, primary × 10%)` |  |
 | `file-upload-dragging-border` | color | `primary` |  |
 | `file-upload-border-focus` | color | `ring` |  |
