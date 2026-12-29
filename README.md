@@ -1,6 +1,10 @@
 # nsh-ui
 
 [![crates.io](https://img.shields.io/crates/v/nsh-ui.svg)](https://crates.io/crates/nsh-ui)
+[![docs.rs](https://img.shields.io/docsrs/nsh-ui)](https://docs.rs/nsh-ui)
+[![CI](https://github.com/native-shell/nsh-ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/native-shell/nsh-ui/actions/workflows/ci.yml)
+[![NSH 0.11](https://img.shields.io/badge/NSH-0.11-7ee04c.svg)](#nsh-versions)
+[![License](https://img.shields.io/crates/l/nsh-ui.svg)](LICENSE)
 
 The official UI library of [NSH](https://github.com/longbridge/nsh): styled components on `nsh/base`'s behavior, one
 Rust implementation for TSX and Rust apps.
@@ -141,10 +145,19 @@ every component in proportion, semantic tokens (`primary`, `border`) restyle a r
 view, for Rust components that wrap these); `class` and `style` reach a single instance. A token left unset derives from
 the tier below, so hover, press and focus states follow a changed color.
 
+Tokens reach past colors and sizes too (these are newer than `0.2.0`):
+
+- `icon-library` is the set the library's own icons come from: Lucide (the default), Tabler Icons, Phosphor or Remix
+  Icon. The app's own icons come from the set it imports;
+- `font-heading` is the font of the titles of cards, dialogs, sheets and empty states, beside `font-sans`;
+- `menu`, `menu-foreground` and the other `menu-*` colors set menus and lists apart from popovers: inverted, or with
+  `menu-backdrop-blur`, translucent.
+
 The default look is neutral. The library's other styles are items of a registry in shadcn's format: styles (`nsh`, the
 look of nsh.dev, `market`, `soft`, `crisp`, `sharp`, `editorial` and `compact`) and color themes (`longbridge`, `violet`,
 `blue`, `paper`), which go together in any pairing. [Theme Studio](https://ui.nsh.dev/customize) puts one together
-choice by choice and gives you the file. An item is a theme file too, so an app takes one by saving it:
+choice by choice (style, colors, fonts, icon library, radius, menus), shows it on real screens, and gives you the file
+and a link that opens the same look. An item is a theme file too, so an app takes one by saving it:
 
 ```sh
 curl -o theme.json https://ui.nsh.dev/r/nsh.json

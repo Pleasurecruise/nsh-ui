@@ -144,7 +144,9 @@ most often get wrong:
   `nsh_ui::set_translator` in Rust. Call it again when the language changes.
 - **Icons**: `icon`, `iconEnd` and `<Icon name="trash-2" />` take an `IconName`, a fixed set of lucide names the
   library ships; check the name in the types (`IconName`) before using it. An icon outside that set is an element
-  child from the app's one SVG icon family, which the library places beside the label.
+  child from the app's one SVG icon family, which the library places beside the label. The names stay lucide's
+  whatever set the theme's `icon-library` draws them from (0 Lucide, 1 Tabler, 2 Phosphor, 3 Remix); take the
+  app's family from the same set.
 
 ## Verify
 

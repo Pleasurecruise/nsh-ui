@@ -64,8 +64,8 @@ screenshots, index row.
   NSH release line starts the next minor (`0.3.0`), adds a row for the previous line to the README's "NSH versions"
   table, with its library line and the requirement that adds it (`nsh add nsh-ui@0.2`, so that `nsh update`
   still takes its patch releases; for a line without a release, the commit the pull request's merge has as its parent
-  on `main`, checked just before merging, as `--rev` from GitHub), moves the newest row to the new line, and updates
-  the skill's Install rule to match.
+  on `main`, checked just before merging, as `--rev` from GitHub), moves the newest row and the NSH badge to
+  the new line, and updates the skill's Install rule to match.
 - A change of the nsh release in `Cargo.lock`, or of the commit `[patch.crates-io]` names, moves `embed/Cargo.toml` to
   the commit the library's `nsh-core` is from (`cargo test --test embed` fails until it does), by the steps of
   [embed/README.md](embed/README.md) "Moving to another NSH".
