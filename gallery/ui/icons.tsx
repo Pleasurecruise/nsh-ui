@@ -5,6 +5,7 @@
 
 import { Icon } from "nsh-icon";
 import { numberOf } from "../theme";
+import { inLibrary } from "./icon-sets";
 export {
   AlignCenter,
   AlignLeft,
@@ -43,9 +44,14 @@ interface GlyphProps {
   label?: string;
 }
 
-/** An icon beside the library's components, 16 by default, in the text color around it, its lines as wide as theirs. */
+/** An icon beside the library's components, 16 by default, in the text color around it, from their set and with lines as wide as theirs. */
 export function Glyph(props: GlyphProps) {
-  return <Icon icon={props.icon} size={props.size ?? 16} strokeWidth={numberOf("icon-stroke-width")} class={props.class} label={props.label} />;
+  return <Icon icon={inLibrary(props.icon, numberOf("icon-library"))} size={props.size ?? 16} strokeWidth={numberOf("icon-stroke-width")} class={props.class} label={props.label} />;
+}
+
+/** `icon` as `icon-library`'s value `library` has it, whatever the theme's is: that set's sample. */
+export function SampleGlyph(props: GlyphProps & { library: number }) {
+  return <Icon icon={inLibrary(props.icon, props.library)} size={props.size ?? 16} class={props.class} label={props.label} />;
 }
 
 /** An icon of the site's own chrome, whose lines the theme leaves alone. */

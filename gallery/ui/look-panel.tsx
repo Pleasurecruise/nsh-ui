@@ -5,13 +5,13 @@
 
 import { Clipboard, reduceMotion, signal, Text, View, type JSX } from "nsh";
 import { Select as BaseSelect } from "nsh/base";
-import { Check, ChevronsUpDown, Link, Lock, LockOpen, Search, Shuffle } from "nsh-icon-lucide";
-import { type Axis, axes, axisNames, shuffle, styles, swatch } from "../create";
+import { Bookmark, Check, ChevronsUpDown, Heart, Link, Lock, LockOpen, Settings, Shuffle } from "nsh-icon-lucide";
+import { type Axis, axes, axisNames, familyOf, shownOption, shuffle, styles, swatch } from "../create";
 import { choices, cssColor, lookCode, numberOf, raw, scheme, setChoice, setChoices, turn } from "../theme";
 import { TURN } from "../morph";
 import { lookUrl } from "../router";
-import { Glyph, SiteGlyph } from "./icons";
-import { SYSTEM, site } from "./site";
+import { Glyph, SampleGlyph, SiteGlyph } from "./icons";
+import { DISPLAY, SYSTEM, site } from "./site";
 import { focusRing, ink, SiteButton } from "./site-ui";
 
 const locked = signal<Axis[]>([]);
@@ -51,28 +51,36 @@ function drawing(axis: Axis): JSX.Element {
       </View>
     );
   }
-  if (axis === "font") return <Text style={{ fontFamily: raw("font-sans") ?? SYSTEM, color: line(), fontSize: 14 }}>Aa</Text>;
-  const box = (style: Record<string, unknown>) => <View style={{ width: 20, height: 14, borderColor: line(), ...style }} />;
-  if (axis === "radius" || axis === "style") {
-    return box({ width: 16, height: 16, borderWidth: 1.5, borderRadius: Math.min(8, numberOf("card-radius") / 2) });
+  if (axis === "heading" || axis === "font") {
+    const family = (axis === "heading" && raw("font-heading")) || raw("font-sans") || SYSTEM;
+    return <Text style={{ fontFamily: family, color: line(), fontSize: 14, fontWeight: axis === "heading" ? "650" : "400" }}>Aa</Text>;
   }
-  if (axis === "button") return box({ backgroundColor: line(), borderRadius: Math.min(7, numberOf("button-radius") / 2) });
-  if (axis === "field") {
-    return box({ borderWidth: 1.5, borderRadius: 4, backgroundColor: cssColor("input-background"), borderColor: cssColor("input-border") });
+  if (axis === "icon") return <Glyph icon={Settings} class={ink(line())} />;
+  // A menu with a row lit: its own surface, on the page's.
+  if (axis === "menu" || axis === "menuAccent") {
+    return (
+      <View
+        class="justify-center"
+        style={{ width: 22, height: 16, borderRadius: 4, borderWidth: 1, borderColor: cssColor("menu-border"), backgroundColor: cssColor("menu"), paddingHorizontal: 2.5 }}
+      >
+        <View style={{ height: 5, borderRadius: 1.5, backgroundColor: cssColor("menu-item-focus") }} />
+      </View>
+    );
   }
-  if (axis === "depth") {
-    return box({ borderRadius: 4, borderWidth: 1, backgroundColor: site().card, boxShadow: numberOf("card-shadow") > 0 ? `0 2px 4px ${line()}` : undefined });
-  }
-  if (axis === "icon") return <Glyph icon={Search} class={ink(line())} />;
-  return box({ borderRadius: 4, backgroundColor: cssColor("menu-item-focus") });
+  return <View style={{ width: 16, height: 16, borderColor: line(), borderWidth: 1.5, borderRadius: Math.min(8, numberOf("card-radius") / 2) }} />;
 }
 
 function Row(props: { axis: Axis }) {
   const { axis } = props;
   const { label, options } = axes[axis];
   const value = () => choices()[axis];
+  // A font's name in the font; Figtree by the name of the gallery's own file.
+  const named = (id: string) => {
+    const family = axis === "font" || axis === "heading" ? familyOf(id) : null;
+    return id === "figtree" && family ? DISPLAY : (family ?? SYSTEM);
+  };
   const isLocked = () => locked().includes(axis);
-  const title = () => options.find((o) => o.id === value())?.label ?? "";
+  const title = () => shownOption(axis, choices()).label;
   return (
     <View class="flex-row items-center gap-1">
       <View class="flex-1 min-w-0">
@@ -91,11 +99,16 @@ function Row(props: { axis: Axis }) {
             <View class="flex-1 flex-row items-center gap-2.5">
               {swatch(axis, entry.value, scheme()) ? <Dot color={swatch(axis, entry.value, scheme())} /> : null}
               <View class="flex-1 gap-0.5">
-                <Text style={{ fontFamily: SYSTEM, color: site().ink, fontSize: 13.5 }}>{entry.title}</Text>
+                <Text style={{ fontFamily: named(entry.value), color: site().ink, fontSize: 13.5 }}>{entry.title}</Text>
                 {axis === "style" ? (
                   <Text style={{ fontFamily: SYSTEM, color: site().muted, fontSize: 12 }}>{styles.find((s) => s.id === entry.value)?.line ?? ""}</Text>
                 ) : null}
               </View>
+              {axis === "icon"
+                ? [Settings, Heart, Bookmark].map((icon) => (
+                    <SampleGlyph icon={icon} library={options.findIndex((o) => o.id === entry.value)} class={ink(site().ink)} />
+                  ))
+                : null}
               <If when={entry.value === value()}>
                 <SiteGlyph icon={Check} size={14} class={ink(site().ink)} />
               </If>
@@ -132,9 +145,9 @@ function Row(props: { axis: Axis }) {
   );
 }
 
-/** The rows, in groups: the shape, the colors, the type, the details. */
+/** The rows, in groups: the style, the colors, the type, the details, the menus. */
 export function LookPanel() {
-  const groups: Axis[][] = [["style"], ["base", "accent", "chart"], ["font", "radius"], ["button", "field", "depth", "menu", "icon"]];
+  const groups: Axis[][] = [["style"], ["base", "accent", "chart"], ["heading", "font"], ["icon", "radius"], ["menu", "menuAccent"]];
   return (
     <View class="gap-4">
       {groups.map((group) => (

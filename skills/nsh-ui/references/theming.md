@@ -35,6 +35,7 @@ Tailwind 4's `--line-height` (`text-sm--line-height`).
 | `control-height-touch` | 40 | The same on a touch screen |
 | `duration` | 150 (ms) | `duration-fast/slow` |
 | `font-sans` / `font-mono` | The system's | Text |
+| `font-heading` | The font around it | The titles of `Card`, `Dialog`, `AlertDialog`, `Sheet` and `Empty`. The app's theme sets it; a `ThemeScope` holds no fonts |
 
 `radius: 0` squares the whole library; `control-height: 28` makes it compact.
 

@@ -8,7 +8,10 @@
       "path": ".."
     },
     "nsh-icon": "^0.2.2",
-    "nsh-icon-lucide": "^0.2.2"
+    "nsh-icon-lucide": "^0.2.2",
+    "nsh-icon-tabler": "^0.2.6",
+    "nsh-icon-phosphor": "^0.2.6",
+    "nsh-icon-remix": "^0.2.6"
   },
   "web": {
     "host": "./web-host.js"

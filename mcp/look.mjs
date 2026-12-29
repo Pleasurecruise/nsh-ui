@@ -630,9 +630,7 @@ function chartVars(a) {
 }
 var find = (list, id) => list.find((o) => o.id === id);
 var DEFAULT = { id: "default", label: "Default", vars: {} };
-var both = (vars) => ({ light: vars, dark: vars });
 var px = (n) => `${Math.max(0, n)}px`;
-var controlRadii = (r) => ({ "button-radius": px(r - 2), "toggle-radius": px(r - 2), "filter-chip-radius": px(r - 2) });
 var withoutCorners = (vars) => vars && { ...vars, theme: Object.fromEntries(Object.entries(vars.theme ?? {}).filter(([name]) => !name.endsWith("radius"))) };
 var radius = (id, label, r) => ({
   id,
@@ -641,68 +639,100 @@ var radius = (id, label, r) => ({
     theme: r === 0 ? Object.fromEntries(Object.entries(find(styles, "sharp")?.file?.cssVars.theme ?? {}).filter(([name]) => name.endsWith("radius"))) : { radius: px(r) }
   }
 });
-var radii = [DEFAULT, radius("none", "None", 0), radius("small", "Small", 6), radius("medium", "Medium", 10), radius("large", "Large", 16)];
+var radii = [{ ...DEFAULT, label: "As the style" }, radius("none", "None", 0), radius("small", "Small", 6), radius("medium", "Medium", 10), radius("large", "Large", 16)];
 var fonts = [
-  { ...DEFAULT, family: "" },
-  { id: "system", label: "System", family: '-apple-system, system-ui, "Segoe UI", sans-serif', vars: {} },
-  { id: "humanist", label: "Humanist", family: '"Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif', vars: {} },
-  { id: "serif", label: "Serif", family: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif', vars: {} },
-  { id: "mono", label: "Mono", family: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace', vars: {} },
-  { id: "figtree", label: "Figtree", family: 'Figtree, "Avenir Next", system-ui, sans-serif', vars: {} }
-].map((f) => ({ ...f, vars: f.family ? { theme: { "font-sans": f.family } } : {} }));
-var buttons = [
-  DEFAULT,
-  { id: "rounded", label: "Rounded", vars: {} },
-  { id: "pill", label: "Pill", vars: { theme: { "button-radius": "9999px", "toggle-radius": "9999px", "filter-chip-radius": "9999px" } } }
+  { id: "system", label: "System", family: '-apple-system, system-ui, "Segoe UI", sans-serif' },
+  { id: "humanist", label: "Humanist", family: '"Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif' },
+  { id: "serif", label: "Serif", family: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif' },
+  { id: "mono", label: "Mono", family: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace' },
+  { id: "figtree", label: "Figtree", family: 'Figtree, "Avenir Next", system-ui, sans-serif' }
 ];
-var fields = [
-  DEFAULT,
-  { id: "outlined", label: "Outlined", vars: both({ "input-background": "transparent", "input-border": "var(--input)" }) },
-  { id: "filled", label: "Filled", vars: { theme: { "input-shadow": "0" }, ...both({ "input-background": "var(--muted)", "input-border": "transparent" }) } }
-];
-var depths = [
-  DEFAULT,
-  {
-    id: "flat",
-    label: "Flat",
-    vars: { theme: { "card-shadow": "0", "input-shadow": "0", "button-outline-shadow": "0", "toggle-outline-shadow": "0", "checkbox-shadow": "0", "switch-shadow": "0", "radio-group-item-shadow": "0", "tabs-trigger-selected-shadow": "0" } }
-  },
-  {
-    id: "raised",
-    label: "Raised",
-    vars: { theme: { "card-shadow": "3", "input-shadow": "1", "button-outline-shadow": "2", "toggle-outline-shadow": "2", "popover-shadow": "4", "tabs-trigger-selected-shadow": "2" } }
-  }
-];
+var fontVars = (name, id) => {
+  const family = find(fonts, id)?.family;
+  return family ? { theme: { [name]: family } } : {};
+};
+var icons = ["Lucide", "Tabler", "Phosphor", "Remix"].map((label, i) => ({
+  id: label.toLowerCase(),
+  label: label === "Remix" ? "Remix Icon" : label,
+  vars: i === 0 ? {} : { theme: { "icon-library": String(i) } }
+}));
 var menus = [
-  DEFAULT,
-  {
-    id: "bold",
-    label: "Bold",
-    vars: both({
-      "menu-item-focus": "var(--primary)",
-      "menu-item-focus-foreground": "var(--primary-foreground)",
-      "menu-item-description-focus-foreground": "var(--primary-foreground)",
-      "menu-item-check-focus-foreground": "var(--primary-foreground)"
-    })
-  }
+  { id: "default", label: "Solid" },
+  { id: "inverted", label: "Inverted", inverted: true },
+  { id: "translucent", label: "Translucent", translucent: true },
+  { id: "inverted-translucent", label: "Inverted translucent", inverted: true, translucent: true }
 ];
-var icons = [
-  DEFAULT,
-  ...[["thin", "Thin", 1.5], ["regular", "Regular", 2], ["bold", "Bold", 2.5]].map(([id, label, width]) => ({ id, label, vars: { theme: { "icon-stroke-width": String(width) } } }))
+var menuAccents = [
+  { id: "default", label: "Subtle" },
+  { id: "bold", label: "Bold" }
 ];
-var own = { id: "default", label: "Default" };
+var DESTRUCTIVE = { light: "oklch(0.577 0.245 27.325)", dark: "oklch(0.704 0.191 22.216)" };
+function colorOf(look, side, name, seen = []) {
+  const value = look[side]?.[name] ?? (name === "destructive" ? DESTRUCTIVE[side] : baseVars(bases[0])[side][name]);
+  if (value === undefined || seen.includes(name))
+    throw new Error(`no color ${name} for a menu`);
+  return value.replace(/var\(--([a-z0-9-]+)\)/g, (_, ref) => colorOf(look, side, ref, [...seen, name]));
+}
+function menuVars(look, menu, bold) {
+  const side = (here) => {
+    const there = menu?.inverted ? here === "light" ? "dark" : "light" : here;
+    const color = (name) => there === here ? `var(--${name})` : colorOf(look, there, name);
+    const through = (name, percent) => `color-mix(in oklab, ${color(name)} ${percent}%, transparent)`;
+    const vars = {};
+    if (menu?.inverted) {
+      Object.assign(vars, {
+        menu: color("popover"),
+        "menu-foreground": color("popover-foreground"),
+        "menu-border": color("border"),
+        "menu-muted-foreground": color("muted-foreground"),
+        "menu-placeholder-foreground": color("muted-foreground"),
+        "menu-separator": color("border"),
+        "menu-item-focus": color("accent"),
+        "menu-item-focus-foreground": color("accent-foreground"),
+        "menu-item-description-focus-foreground": color("accent-foreground"),
+        "menu-item-destructive-foreground": color("destructive"),
+        "menu-item-destructive-focus": through("destructive", 20),
+        "tree-item-selected": "var(--accent)",
+        "tree-item-selected-foreground": "var(--accent-foreground)",
+        "tree-item-chevron-foreground": "var(--muted-foreground)",
+        "time-field-segment-focus": "var(--accent)",
+        "time-field-segment-focus-foreground": "var(--accent-foreground)"
+      });
+    }
+    if (menu?.translucent) {
+      Object.assign(vars, {
+        menu: through("popover", 72),
+        "menu-border": through("popover-foreground", 12),
+        "menu-separator": through("popover-foreground", 10),
+        "menu-item-focus": through("popover-foreground", 10),
+        "menu-item-focus-foreground": color("popover-foreground"),
+        "menu-item-description-focus-foreground": color("popover-foreground")
+      });
+    }
+    if (bold) {
+      Object.assign(vars, {
+        "menu-item-focus": color("primary"),
+        "menu-item-focus-foreground": color("primary-foreground"),
+        "menu-item-description-focus-foreground": color("primary-foreground"),
+        "menu-shortcut-focus-foreground": color("primary-foreground"),
+        "menu-item-check-focus-foreground": color("primary-foreground")
+      });
+    }
+    return vars;
+  };
+  return { theme: menu?.translucent ? { "menu-backdrop-blur": "24px" } : {}, light: side("light"), dark: side("dark") };
+}
 var axes = {
   style: { label: "Style", options: styles },
-  base: { label: "Base color", options: [own, ...bases] },
-  accent: { label: "Accent", options: [own, ...accents] },
-  chart: { label: "Charts", options: [{ id: "default", label: "As the accent" }, ...accents] },
+  base: { label: "Base Color", options: [{ id: "default", label: "As the style" }, ...bases] },
+  accent: { label: "Theme", options: [{ id: "default", label: "As the base color" }, ...accents] },
+  chart: { label: "Chart Color", options: [{ id: "default", label: "As the theme" }, ...accents] },
+  heading: { label: "Heading", options: [{ id: "default", label: "As the font" }, ...fonts] },
   font: { label: "Font", options: fonts },
+  icon: { label: "Icon Library", options: icons },
   radius: { label: "Radius", options: radii },
-  button: { label: "Buttons", options: buttons },
-  field: { label: "Fields", options: fields },
-  depth: { label: "Depth", options: depths },
-  menu: { label: "Menu highlight", options: menus },
-  icon: { label: "Icon weight", options: icons }
+  menu: { label: "Menu", options: menus },
+  menuAccent: { label: "Menu Accent", options: menuAccents }
 };
 var axisNames = Object.keys(axes);
 var plain = {
@@ -710,13 +740,12 @@ var plain = {
   base: "default",
   accent: "default",
   chart: "default",
-  font: "default",
+  heading: "default",
+  font: "system",
+  icon: "lucide",
   radius: "default",
-  button: "default",
-  field: "default",
-  depth: "default",
   menu: "default",
-  icon: "default"
+  menuAccent: "default"
 };
 var look = (id, label, choices) => ({ id, label, choices: { ...plain, ...choices } });
 var looks = [
@@ -724,7 +753,7 @@ var looks = [
   look("nsh", "NSH", { style: "nsh", font: "figtree" }),
   look("longbridge", "Longbridge", { style: "market", base: "ink", accent: "longbridge" }),
   look("violet", "Violet", { style: "soft", base: "mauve", accent: "violet" }),
-  look("blue", "Blue", { style: "crisp", base: "slate", accent: "blue", menu: "bold" }),
+  look("blue", "Blue", { style: "crisp", base: "slate", accent: "blue", menuAccent: "bold" }),
   look("paper", "Paper", { style: "editorial", base: "sand", accent: "clay", font: "serif" }),
   look("mono", "Mono", { style: "sharp", base: "zinc", font: "mono" })
 ];
@@ -748,17 +777,14 @@ function palette(base, accentId, chart = "default") {
 function compose(c) {
   const style = find(styles, c.style)?.file?.cssVars;
   const shape = merge(c.radius === DEFAULT.id ? [style] : [withoutCorners(style), find(radii, c.radius)?.vars]);
-  const seed = parseFloat(shape.theme?.radius ?? "10px");
-  return merge([
+  const look = merge([
     shape,
     palette(c.base, c.accent, c.chart),
-    c.button === "rounded" ? { theme: controlRadii(seed) } : find(buttons, c.button)?.vars,
-    find(fields, c.field)?.vars,
-    find(depths, c.depth)?.vars,
-    find(menus, c.menu)?.vars,
     find(icons, c.icon)?.vars,
-    find(fonts, c.font)?.vars
+    c.font === plain.font ? null : fontVars("font-sans", c.font),
+    fontVars("font-heading", c.heading)
   ]);
+  return merge([look, menuVars(look, find(menus, c.menu), c.menuAccent === "bold")]);
 }
 var densities = [
   { id: "default", label: "Default", file: null },
@@ -772,24 +798,43 @@ var fieldsOfCode = [
   ["font", 5],
   ["chart", 6],
   ["radius", 3],
-  ["button", 3],
-  ["field", 3],
-  ["depth", 3],
-  ["menu", 2],
   ["density", 2],
-  ["icon", 3]
+  ["icon", 3],
+  ["heading", 5],
+  ["menu", 3],
+  ["menuAccent", 2]
 ];
+var fieldsOfFirst = [
+  ["style", 5],
+  ["accent", 6],
+  ["base", 5],
+  ["font", 5],
+  ["chart", 6],
+  ["radius", 3],
+  [null, 3],
+  [null, 3],
+  [null, 3],
+  ["menuAccent", 2],
+  ["density", 2],
+  [null, 3]
+];
+var fontsOfFirst = [{ id: plain.font }, ...fonts];
 var optionsOf = (name) => name === "density" ? densities : axes[name].options;
 function decode(code) {
-  if (!/^a[0-9A-Za-z]{1,8}$/.test(code))
+  if (!/^[ab][0-9A-Za-z]{1,8}$/.test(code))
     return null;
   let n = 0;
   for (const digit of code.slice(1))
     n = n * 62 + DIGITS.indexOf(digit);
   const choices = { ...plain };
   let density = "default";
-  for (const [name, bits] of fieldsOfCode) {
-    const option = optionsOf(name)[n % 2 ** bits];
+  const first = code[0] === "a";
+  for (const [name, bits] of first ? fieldsOfFirst : fieldsOfCode) {
+    if (name === null) {
+      n = Math.floor(n / 2 ** bits);
+      continue;
+    }
+    const option = (first && name === "font" ? fontsOfFirst : optionsOf(name))[n % 2 ** bits];
     if (!option)
       return null;
     if (name === "density")

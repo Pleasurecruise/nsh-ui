@@ -134,10 +134,11 @@ export const themeJson = computed(() => JSON.stringify({ name: "my-theme", ...cu
 
 /** `theme` with Figtree by the name NSH gives the gallery's own file of it; an exported theme says `Figtree`. */
 function withFonts(theme: ThemeFile): ThemeFile {
-  const vars = theme.cssVars.theme;
-  const family = vars?.["font-sans"];
-  if (!family?.startsWith("Figtree,")) return theme;
-  return { ...theme, cssVars: { ...theme.cssVars, theme: { ...vars, "font-sans": family.replace("Figtree", Figtree) } } };
+  const vars = { ...theme.cssVars.theme };
+  for (const name of ["font-sans", "font-heading"]) {
+    if (vars[name]?.startsWith("Figtree,")) vars[name] = vars[name].replace("Figtree", Figtree);
+  }
+  return { ...theme, cssVars: { ...theme.cssVars, theme: vars } };
 }
 
 /** The theme on screen: on the way to `currentTheme` while a morph runs. */
@@ -307,8 +308,8 @@ export const seeds: Seed[] = [
 /** The text tiers, each with its line height (`<tier>--line-height`), as Theme Studio edits them. */
 export const textTiers = ["text-2xs", "text-xs", "text-sm", "text-base", "text-lg", "text-xl", "text-2xl", "text-3xl", "text-body", "text-article"];
 
-/** The font families a theme names (`font-sans`, `font-mono`); unset, the system's. */
-export const fontTokens = ["font-sans", "font-mono"];
+/** The font families a theme names; unset, the system's, and titles' the text's. */
+export const fontTokens = ["font-heading", "font-sans", "font-mono"];
 
 /**
  * The semantic numbers and lengths no seed slider moves and no component page lists: motion,

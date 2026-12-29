@@ -11,7 +11,7 @@ use crate::{
         icon::{
             icon_size_here, icon_size_token, provide_icon_side, provide_text_color, text_color_here,
         },
-        typography::{font_weight, line_height},
+        typography::{font_weight, heading, line_height},
     },
     theme::{
         seeds::SPACING,
@@ -215,7 +215,7 @@ pub struct EmptyTitleProps {
 pub fn EmptyTitle(props: EmptyTitleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let t = theme();
     let font_size = move || t.length(EMPTY_TITLE_FONT_SIZE);
-    text("")
+    heading(text(""))
         .role(AccessibilityRole::Header)
         .text_size(font_size)
         .line_height(move || line_height(font_size()))

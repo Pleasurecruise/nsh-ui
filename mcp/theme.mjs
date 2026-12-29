@@ -179,8 +179,7 @@ export function createTheme({ name, style, preset, look, tokens: given }) {
   }
   const cssVars = Object.fromEntries(Object.entries(vars).filter(([, v]) => Object.keys(v).length));
   const theme = { name: name ?? (from.length ? `nsh-ui ${from.join(", ")}, edited` : "app theme"), cssVars };
-  // NSH's own token, which a look with a font sets.
-  const after = checkTheme(theme, new Set(["font-sans"]));
+  const after = checkTheme(theme, new Set(["font-sans", "font-heading"]));
   if (after.length) throw new ToolError(after.map((problem) => problem.text).join("\n"));
   return { theme, notes };
 }

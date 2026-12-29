@@ -689,7 +689,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
     let content_style = props.content_style;
     set_popup_style(&mut root, move || {
         if list_as_sheet() {
-            return sheet_style(sheet_panel(t), &content_style.get());
+            return sheet_style(sheet_panel(t, &popup::POPUP), &content_style.get());
         }
         let look = popup::surface(StyleRefinement::default(), t);
         Style::from(look).then(&content_style.get())
@@ -1795,7 +1795,7 @@ fn confirmed(
             .on_cancel(move || cx.emit(DatePickerEvent::Cancel))
             .child(dynamic(panel));
         layer.__element().__props_mut().popup_style =
-            bound(move || sheet_style(sheet_panel(t), &props.content_style.get()));
+            bound(move || sheet_style(sheet_panel(t, &popup::POPUP), &props.content_style.get()));
         return view()
             .relative()
             .app_class(root_class)

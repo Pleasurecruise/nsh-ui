@@ -41,8 +41,8 @@ use crate::{
         icon::{IconName, icon_size_token, icon_view, provide_text_color},
         labels::{self, Label},
         menu::{
-            ListLook, MENU_ITEM_GAP, MENU_ITEM_MATCH_FONT_WEIGHT, empty_state, list_look,
-            list_row_with, matched_title, title_text,
+            ListLook, MENU_ITEM_GAP, MENU_ITEM_MATCH_FONT_WEIGHT, MENU_MUTED_FOREGROUND,
+            empty_state, list_look, list_row_with, matched_title, title_text,
         },
         popup::{self, POPOVER_MARGIN, POPOVER_OFFSET},
         press::press_by,
@@ -68,7 +68,7 @@ tokens! {
     /// The list's greatest height.
     COMBOBOX_LIST_MAX_HEIGHT: Length = "combobox-list-max-height" => |t| t.length(SPACING) * 87.0,
     /// The words of an empty list.
-    COMBOBOX_EMPTY_FOREGROUND: Color = "combobox-empty-foreground" => |t| t.color(MUTED_FOREGROUND),
+    COMBOBOX_EMPTY_FOREGROUND: Color = "combobox-empty-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
     /// A chip's fill.
     COMBOBOX_CHIP: Color = "combobox-chip" => |t| t.color(MUTED),
     /// A chip's text.

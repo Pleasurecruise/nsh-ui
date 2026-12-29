@@ -28,14 +28,16 @@ use super::{
 };
 use crate::{
     foundation::{
-        field::INPUT_PLACEHOLDER_FOREGROUND,
+        class::Classes,
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         menu::{
-            self, MENU_ITEM_GAP, MENU_ITEM_PADDING_X, MENU_PADDING, MENU_SEPARATOR,
-            item_font_size_token, item_height_token, matched_text,
+            self, MENU, MENU_BACKDROP_BLUR, MENU_BORDER, MENU_FOREGROUND, MENU_ITEM_GAP,
+            MENU_ITEM_PADDING_X, MENU_MUTED_FOREGROUND, MENU_PADDING, MENU_PLACEHOLDER_FOREGROUND,
+            MENU_SEPARATOR, MENU_SHORTCUT_FOCUS_FOREGROUND, ROW_GROUP, item_font_size_token,
+            item_height_token, matched_text,
         },
-        popup::{POPOVER_BORDER, POPOVER_RADIUS},
+        popup::POPOVER_RADIUS,
         shadow,
         size::Size,
         typography::{line_height, reset_inherited},
@@ -43,9 +45,7 @@ use crate::{
     theme::{
         Theme,
         seeds::SPACING,
-        semantic::{
-            BORDER_WIDTH, MUTED_FOREGROUND, OPACITY_DISABLED, POPOVER, POPOVER_FOREGROUND, TEXT_SM,
-        },
+        semantic::{BORDER_WIDTH, OPACITY_DISABLED, TEXT_SM},
         theme,
     },
     tokens,
@@ -54,9 +54,9 @@ use crate::{
 tokens! {
     /// The search bar's magnifier: `muted-foreground` at 50 %
     /// (`opacity-50`).
-    COMMAND_ICON_FOREGROUND: Color = "command-icon-foreground" => |t| t.color(MUTED_FOREGROUND).opacity(0.5),
+    COMMAND_ICON_FOREGROUND: Color = "command-icon-foreground" => |t| t.color(MENU_MUTED_FOREGROUND).opacity(0.5),
     /// The words of a list no command shows in.
-    COMMAND_EMPTY_FOREGROUND: Color = "command-empty-foreground" => |t| t.color(MUTED_FOREGROUND),
+    COMMAND_EMPTY_FOREGROUND: Color = "command-empty-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
     /// The list's greatest height (`max-h-[300px]`): its rows scroll past
     /// it.
     COMMAND_LIST_MAX_HEIGHT: Length = "command-list-max-height" => |t| t.length(SPACING) * 75.0,
@@ -355,26 +355,41 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvent>) -> impl IntoElement
     }
 
     // The surface: on the page, the popup's look without its motion; in a
-    // dialog or a popup, none (theirs is around it).
+    // dialog or a popup, none (theirs is around it), but in a theme that
+    // gives menus a color of their own: the rows' colors are for that one.
     root = reset_inherited(root)
         .flex_col()
         .w_full()
         .overflow_hidden()
-        .text_color(move || t.color(POPOVER_FOREGROUND))
+        .text_color(move || t.color(MENU_FOREGROUND))
         .text_size(move || t.length(TEXT_SM))
         .line_height(move || line_height(t.length(TEXT_SM)));
     if framed {
         root = root
-            .bg(move || t.color(POPOVER))
+            .bg(move || t.color(MENU))
             .border(move || t.length(BORDER_WIDTH))
-            .border_color(move || t.color(POPOVER_BORDER))
+            .border_color(move || t.color(MENU_BORDER))
             .rounded(move || t.length(POPOVER_RADIUS))
             .style_with(move |s| {
+                let blur = t.length(MENU_BACKDROP_BLUR);
+                let s = if blur.0 > 0.0 {
+                    s.backdrop_blur(blur)
+                } else {
+                    s
+                };
                 s.shadow(shadow::box_shadows(
                     t,
                     shadow::level(t.number(COMMAND_SHADOW)),
                 ))
             });
+    } else {
+        root = root.style_with(move |s| {
+            if t.sets_color(MENU) {
+                s.bg(t.color(MENU))
+            } else {
+                s
+            }
+        });
     }
 
     // The search bar: the magnifier, the field, a spinner while loading;
@@ -406,8 +421,8 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvent>) -> impl IntoElement
             .p(px(0.0))
             .text_size(font_size)
             .line_height(line_height(font_size))
-            .text_color(t.color(POPOVER_FOREGROUND))
-            .placeholder_color(t.color(INPUT_PLACEHOLDER_FOREGROUND));
+            .text_color(t.color(MENU_FOREGROUND))
+            .placeholder_color(t.color(MENU_PLACEHOLDER_FOREGROUND));
         InputPartStyle::from(Style::from(look).then(&Style::from(props.search_style.get())))
     };
     let side = move || t.length(icon_size_token(size.get()));
@@ -425,7 +440,7 @@ pub fn Command(props: CommandProps, cx: Scope<CommandEvent>) -> impl IntoElement
             view()
                 .flex_shrink_0()
                 .style_when(move || !props.loading.get(), |s| s.hidden())
-                .text_color(move || t.color(MUTED_FOREGROUND))
+                .text_color(move || t.color(MENU_MUTED_FOREGROUND))
                 .child(dynamic(move || props.loading.get().then(spinner))),
         );
 
@@ -516,7 +531,18 @@ fn row(
         let side = move || t.length(menu::check_size_token(size.get()));
         let shortcut = entry.shortcut_label.clone().map(|keys| {
             menu::end_lane(menu::shortcut(text(keys), t), t)
-                .app_class(props.shortcut_class)
+                .app_class(move || {
+                    // `nsh/base` projects focus on the highlighted row,
+                    // which a class sees and `shortcut`'s own typed state
+                    // does not. Without a color of its own the shortcut
+                    // keeps the app's there.
+                    let mut lit = Classes::new();
+                    if t.sets_color(MENU_SHORTCUT_FOCUS_FOREGROUND) {
+                        let color = t.color(MENU_SHORTCUT_FOCUS_FOREGROUND);
+                        lit = lit.color(&format!("group-focus/{ROW_GROUP}"), "text", color);
+                    }
+                    Some(lit.then(props.shortcut_class.get()))
+                })
                 .inline_style(move || props.shortcut_style.get())
         });
         // At the end, or before the label (`menu-item-check-side` 1).

@@ -21,7 +21,8 @@ use common::{bounds, fill, length, light, size, start};
 use nsh_core::prelude::*;
 use nsh_testing::Headless;
 use nsh_ui::{
-    CommandApi, CommandEntry, CommandItem, DialogEvent, Size, button, command, command_dialog,
+    CommandApi, CommandEntry, CommandItem, DialogEvent, ScopeTokens, Size, button, command,
+    command_dialog,
     components::command::COMMAND_LIST_MAX_HEIGHT,
     foundation::menu::{MENU_ITEM_FOCUS, MENU_ITEM_HEIGHT_MD, MENU_ITEM_HEIGHT_SM},
     theme::semantic::POPOVER,
@@ -871,4 +872,55 @@ fn the_row_tokens_set_the_commands_check_and_lines() {
         row.origin.y + row.size.height
     );
     assert_eq!(line.size.height.0, 1.0);
+}
+
+/// Two palettes in dialogs, one in a theme that gives menus a color.
+#[component]
+fn PaletteInDarkMenus() -> impl IntoElement {
+    theme_scope()
+        .tokens(ScopeTokens::new().set("menu", "#111827"))
+        .child(palette_of(true))
+}
+
+#[component]
+fn PlainPalette() -> impl IntoElement {
+    palette_of(true)
+}
+
+/// The rows' colors are for the menu's surface, which a dialog's is not.
+#[test]
+fn a_menu_color_fills_the_command_in_a_dialog_too() {
+    let mut app = start::<PaletteInDarkMenus>(true);
+    open(&mut app);
+    assert_eq!(fill(&app, "id:palette"), common::css("#111827"));
+    let mut app = start::<PlainPalette>(true);
+    open(&mut app);
+    assert_eq!(fill(&app, "id:palette"), None);
+}
+
+/// A highlight in a strong color, with its own text for the shortcut.
+#[component]
+fn StrongHighlight() -> impl IntoElement {
+    let tokens = ScopeTokens::new()
+        .set("menu-shortcut-foreground", "#888888")
+        .set("menu-shortcut-focus-foreground", "#ffffff");
+    theme_scope()
+        .tokens(tokens)
+        .child(command().accessibility_label("Commands").items(vec![
+            CommandItem::new("profile", "Profile").shortcut("mod+p"),
+            CommandItem::new("billing", "Billing").shortcut("mod+b"),
+        ]))
+}
+
+#[test]
+fn the_highlighted_rows_shortcut_takes_its_own_color() {
+    let mut app = start::<StrongHighlight>(true);
+    settle(&mut app);
+    let color = |keys: &str| {
+        let style = app.screen().span_style(&format!("text:{keys}")).unwrap();
+        style.color
+    };
+    // The first command is the highlighted one.
+    assert_eq!(color("⌘P").0, common::css("#ffffff").unwrap());
+    assert_eq!(color("⌘B").0, common::css("#888888").unwrap());
 }

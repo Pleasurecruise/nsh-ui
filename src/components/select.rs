@@ -45,7 +45,7 @@ use crate::{
     theme::{
         Theme,
         seeds::SPACING,
-        semantic::{BORDER_WIDTH, INPUT, MUTED_FOREGROUND, OPACITY_DISABLED, POPOVER_FOREGROUND},
+        semantic::{BORDER_WIDTH, INPUT, MUTED_FOREGROUND, OPACITY_DISABLED},
         theme,
     },
     tokens,
@@ -62,7 +62,7 @@ tokens! {
     SELECT_CLEAR_FOREGROUND: Color = "select-clear-foreground" => |t| t.color(MUTED_FOREGROUND),
     /// The words of a list no option shows in (a search that matches
     /// nothing).
-    SELECT_EMPTY_FOREGROUND: Color = "select-empty-foreground" => |t| t.color(MUTED_FOREGROUND),
+    SELECT_EMPTY_FOREGROUND: Color = "select-empty-foreground" => |t| t.color(menu::MENU_MUTED_FOREGROUND),
     /// A searchable list's greatest height on desktops.
     SELECT_LIST_MAX_HEIGHT: Length = "select-list-max-height" => |t| t.length(SPACING) * 87.0,
     /// Where a desktop's list opens when `cover` is left out: 0 the
@@ -535,8 +535,8 @@ fn search_style(t: Theme, size: Size, app: InputPartStyle) -> InputPartStyle {
         .px(menu::field_list_inset(t, size))
         .text_size(font_size)
         .line_height(line_height(font_size))
-        .text_color(t.color(POPOVER_FOREGROUND))
-        .placeholder_color(t.color(INPUT_PLACEHOLDER_FOREGROUND))
+        .text_color(t.color(menu::MENU_FOREGROUND))
+        .placeholder_color(t.color(menu::MENU_PLACEHOLDER_FOREGROUND))
         .bg(AdaptiveColor::TRANSPARENT)
         .border_b(t.length(BORDER_WIDTH))
         .border_color(t.color(MENU_SEPARATOR));

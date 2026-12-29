@@ -5,10 +5,10 @@
 mod common;
 
 use common::{bounds, css, fill, light, start};
-use nsh_core::prelude::*;
+use nsh_core::{element::set_tokens, prelude::*};
 use nsh_ui::{
     ScopeTokens, button, card, card_action, card_content, card_description, card_footer,
-    card_header, card_title, theme::semantic::CARD, theme_scope,
+    card_header, card_title, empty, empty_title, theme::semantic::CARD, theme_scope,
 };
 
 /// A card with an action, one without, and one in a scope.
@@ -153,4 +153,50 @@ fn a_page_taken_down_with_its_cards_leaves_no_panic() {
     }
     assert!(app.screen().matches("text:Revenue").unwrap());
     assert_eq!(disposed.load(Ordering::SeqCst), 0);
+}
+
+/// Two titles, whose app can give them a font.
+#[component]
+fn Titles() -> impl IntoElement {
+    view()
+        .child(card().child(card_header().child(card_title().child("Login"))))
+        .child(empty().child(empty_title().child("Nothing yet")))
+        .child(
+            button()
+                .child("Serif titles")
+                .on_press(move |_: &nsh_ui::PressEvent| {
+                    let mut tokens = nsh_core::element::Tokens::default();
+                    tokens.set_font("font-heading", "Georgia");
+                    set_tokens(tokens);
+                }),
+        )
+        .child(
+            button()
+                .child("Plain titles")
+                .on_press(move |_: &nsh_ui::PressEvent| {
+                    set_tokens(nsh_core::element::Tokens::default())
+                }),
+        )
+}
+
+#[test]
+fn titles_are_in_the_heading_font() {
+    let mut app = start::<Titles>(true);
+    let family = |app: &nsh_testing::Headless, title: &str| {
+        let style = app.screen().span_style(&format!("text:{title}")).unwrap();
+        style.font_family.map(|f| f.name().to_string())
+    };
+    let titles = ["Login", "Nothing yet"];
+    assert_eq!(titles.map(|t| family(&app, t)), [None, None]);
+    app.press("role:button[Serif titles]").unwrap();
+    app.run_for(std::time::Duration::from_millis(50)).unwrap();
+    assert_eq!(
+        titles.map(|t| family(&app, t)),
+        [Some("Georgia".to_string()), Some("Georgia".to_string())]
+    );
+    // The button's own words are not a title.
+    assert_eq!(family(&app, "Serif titles"), None);
+    app.press("role:button[Plain titles]").unwrap();
+    app.run_for(std::time::Duration::from_millis(50)).unwrap();
+    assert_eq!(titles.map(|t| family(&app, t)), [None, None]);
 }

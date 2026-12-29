@@ -14,7 +14,7 @@ use nsh_core::{
 use super::{motion, shadow, typography::line_height};
 use crate::{
     theme::{
-        Theme,
+        Theme, Token, kind,
         seeds::SPACING,
         semantic::{BORDER, BORDER_WIDTH, POPOVER, POPOVER_FOREGROUND, RADIUS_MD, TEXT_SM},
     },
@@ -45,18 +45,41 @@ tokens! {
 /// spacing, whatever the trigger's text is (an overlay keeps its parent's
 /// inherited text styles). Each popup adds its padding and width.
 pub fn surface<E: Styled>(el: E, t: Theme) -> E {
-    motion::transition_all(still_surface(el, t), t)
+    surface_in(el, t, &POPUP)
 }
 
-/// [`surface`] without its transitions: the look of a panel that
+/// [`surface`] in `paint`: a menu's.
+pub(crate) fn surface_in<E: Styled>(el: E, t: Theme, paint: &'static Paint) -> E {
+    motion::transition_all(still_surface(el, t, paint), t)
+}
+
+/// What a surface is painted with.
+pub(crate) struct Paint {
+    pub fill: Token<kind::Color>,
+    pub text: Token<kind::Color>,
+    pub edge: Token<kind::Color>,
+    /// How far what is behind the surface is blurred, for a fill that lets
+    /// it through.
+    pub blur: Option<Token<kind::Length>>,
+}
+
+/// A popup's.
+pub(crate) const POPUP: Paint = Paint {
+    fill: POPOVER,
+    text: POPOVER_FOREGROUND,
+    edge: POPOVER_BORDER,
+    blur: None,
+};
+
+/// [`surface_in`] without its transitions: the look of a panel that
 /// `nsh/base` moves itself (a sheet, whose translation follows its own
 /// motion every frame). A transition there would restart on each frame
 /// and drag the panel behind its motion: it would crawl, then jump into
 /// place as the motion ends, and go before it slid out.
-pub(crate) fn still_surface<E: Styled>(el: E, t: Theme) -> E {
-    surface_fill(el, t)
+fn still_surface<E: Styled>(el: E, t: Theme, paint: &'static Paint) -> E {
+    surface_fill(el, t, paint)
         .border(move || t.length(BORDER_WIDTH))
-        .border_color(move || t.color(POPOVER_BORDER))
+        .border_color(move || t.color(paint.edge))
         .rounded(move || t.length(POPOVER_RADIUS))
         .style_with(move |s| {
             s.shadow(shadow::box_shadows(
@@ -72,9 +95,15 @@ pub(crate) fn still_surface<E: Styled>(el: E, t: Theme) -> E {
 /// are bound values, which a style applies after its static ones whatever
 /// the order of the calls, so `.rounded(px(0.0))` after
 /// [`still_surface`] would not square its corners.
-pub(crate) fn surface_fill<E: Styled>(el: E, t: Theme) -> E {
-    el.bg(move || t.color(POPOVER))
-        .text_color(move || t.color(POPOVER_FOREGROUND))
+pub(crate) fn surface_fill<E: Styled>(el: E, t: Theme, paint: &'static Paint) -> E {
+    el.bg(move || t.color(paint.fill))
+        .style_with(
+            move |s| match paint.blur.map(|blur| t.length(blur)).filter(|b| b.0 > 0.0) {
+                Some(blur) => s.backdrop_blur(blur),
+                None => s,
+            },
+        )
+        .text_color(move || t.color(paint.text))
         .text_size(move || t.length(TEXT_SM))
         .line_height(move || line_height(t.length(TEXT_SM)))
         .whitespace_normal()

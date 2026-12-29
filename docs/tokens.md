@@ -33,6 +33,7 @@ Tailwind 4's `--line-height` (`text-sm--line-height`).
 | `control-height-touch` | 40 | The same on a touch screen |
 | `duration` | 150 (ms) | `duration-fast/slow` |
 | `font-sans` / `font-mono` | The system's | Text |
+| `font-heading` | The font around it | The titles of `Card`, `Dialog`, `AlertDialog`, `Sheet` and `Empty`. The app's theme sets it; a `ThemeScope` holds no fonts |
 
 `radius: 0` squares the whole library; `control-height: 28` makes it compact.
 
@@ -610,12 +611,14 @@ with `violet`, Blue `crisp` with `blue`, Paper `editorial` with `paper` and a se
 A style uses the tokens every look has: what they cannot draw is left out, and no token is added for one style.
 
 - **Making one.** [Theme Studio](https://ui.nsh.dev/customize) puts a look together from independent choices (style,
-  base color, accent, charts, font, radius, buttons, fields, depth, menu highlight, icon weight), alone or by a shuffle
-  that keeps what is locked, and gives it as one theme file or as a link (`?look=<code>`), from which the MCP server's
-  `create_theme` (`look`) makes the same file. A code holds the choices and the density, not the tokens edited one by
-  one: the file has those. The choices are data in `gallery/create.ts`; a new option goes at its list's end and a new
-  choice at the code's end, as a code holds positions. The color themes and `mcp/look.mjs` are written from them by
-  `bun scripts/registry.ts` in `website/`, whose build fails while they differ.
+  base color, theme, chart color, the fonts of titles and of text, icon library, radius, the menus' colors and their
+  highlight), alone or by a shuffle that keeps what is locked, and gives it as one theme file or as a link
+  (`?look=<code>`), from which the MCP server's `create_theme` (`look`) makes the same file. What a control looks like
+  (buttons, fields, shadows, icons' weight) is the style's, and its tokens are there to edit one by one. A code holds
+  the choices and the density, not the tokens edited: the file has those. The choices are data in `gallery/create.ts`;
+  a new option goes at its list's end and a new choice at the code's end, as a code holds positions. The color themes
+  and `mcp/look.mjs` are written from them by `bun scripts/registry.ts` in `website/`, whose build fails while they
+  differ.
 - **Where they are.** `registry/<name>.json`, listed in `registry/registry.json`. The website serves both, at
   `https://ui.nsh.dev/r/<name>.json` and `r/registry.json`.
 - **Using one.** NSH reads an item as it reads any theme file: save it in the app and name it in `nsh.json`'s `"theme"`.

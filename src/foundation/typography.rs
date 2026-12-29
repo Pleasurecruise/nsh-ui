@@ -2,6 +2,7 @@
 //! font size.
 
 use nsh_core::{
+    element::tokens,
     geometry::{Points, px},
     prelude::*,
 };
@@ -77,6 +78,20 @@ pub fn medium(t: Theme) -> FontWeight {
 /// The semibold weight (`font-weight-semibold`, 600): titles.
 pub fn semibold(t: Theme) -> FontWeight {
     weight(t.number(FONT_WEIGHT_SEMIBOLD))
+}
+
+/// The font family of titles: a card's, a dialog's, a sheet's, an empty
+/// state's. NSH's kind of token (a theme file's `font-*` name), which the
+/// app sets: a `ThemeScope` holds no fonts, as it does not `font-sans`.
+pub const FONT_HEADING: &str = "font-heading";
+
+/// `el`, a title, in the app's `font-heading`; in the font around it where
+/// the app sets none.
+pub fn heading<E: Styled>(el: E) -> E {
+    el.style_with(|s| match tokens().font(FONT_HEADING) {
+        Some(family) => s.font_family(SharedString::from(family.to_string())),
+        None => s,
+    })
 }
 
 /// The weight a number token holds (`label-font-weight`), rounded to a

@@ -82,9 +82,10 @@ highlight and typeahead run over the labels and keywords, and a component cannot
   passes it to `nsh/base` controlled, so the rows' emphasis reads the query they are filtered by, as Combobox's:
   trimmed, as `nsh/base` trims it to filter, and none while the field is not shown (`searchable={false}`), whose
   query filters nothing.
-- **The surface**: on the page, the popup surface's look (`popover` fill and text, `popover-border` edge,
+- **The surface**: on the page, the popup surface's look (`menu` fill, `menu-foreground` text, `menu-border` edge,
   `popover-radius` corners) with shadow tier `command-shadow`, without the popup's motion; inside a `CommandDialog`
-  or a popup (a `Popover`), none: the panel around it is its surface. Its text styles are reset (Overlays' "Text
+  or a popup (a `Popover`), none: the panel around it is its surface, until a theme sets `menu`, which then fills the
+  command there too, as its rows are colored for it. Its text styles are reset (Overlays' "Text
   styles"), 14 / 20.
 - **The search bar**: `nsh/base`'s `searchBar`, `search`, `searchPrefix` and `searchSuffix` parts. The bar is a row
   `menu-item-height-<size>` + 2 × `command-search-padding-y` tall (36 at `md`; 48 in a `CommandDialog`, with
@@ -241,7 +242,7 @@ On a touch screen the search bar is a row's height and 8 (52 at `md`), in a dial
 
 | Part | Layout | Classes |
 |---|---|---|
-| Surface (on the page) | `popover` fill, `popover-foreground` text, `border-width` × `popover-border`, `popover-radius` (8), shadow `command-shadow` (3, `md`); as wide as its parent | `flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground`, the demo's `rounded-lg border shadow-md` |
+| Surface (on the page) | `menu` fill, `menu-foreground` text, `border-width` × `menu-border`, `popover-radius` (8), shadow `command-shadow` (3, `md`); as wide as its parent | `flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground`, the demo's `rounded-lg border shadow-md` |
 | Search bar | A row, see the table above; content inset 12 at both sides; the magnifier, 8, the field (`flex: 1`), the spinner; a `menu-separator` line under it | `flex h-9 items-center gap-2 border-b px-3`, `SearchIcon size-4 shrink-0 opacity-50` |
 | Search field | No fill, edge or ring; `menu-item-font-size-<size>` in `popover-foreground`, placeholder `input-placeholder-foreground` | `h-10 w-full bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground` |
 | List | `menu-padding` (4) around the rows, at most `command-list-max-height` (300), scrolling | `max-h-[300px] scroll-py-1 overflow-y-auto`, groups `p-1` |
@@ -297,8 +298,8 @@ adds. The table is generated (`<!-- tokens:command -->`).
 <!-- tokens:command -->
 | Token | Type | Derived default | Value |
 |---|---|---|---|
-| `command-icon-foreground` | color | `muted-foreground × 50%` |  |
-| `command-empty-foreground` | color | `muted-foreground` |  |
+| `command-icon-foreground` | color | `menu-muted-foreground × 50%` |  |
+| `command-empty-foreground` | color | `menu-muted-foreground` |  |
 | `command-list-max-height` | length | `spacing × 75` | 300 |
 | `command-search-padding-y` | length | `spacing` | 4 |
 | `command-dialog-search-padding-y` | length | `pointer_touch(spacing × 2.5, spacing)` | 10 (touch 4) |

@@ -26,25 +26,24 @@ use crate::{
         icon::{IconName, icon_size_token, icon_view, provide_icon_size, provide_text_color},
         labels::{self, Label},
         menu::{
-            MENU_ITEM_DESCRIPTION_FOCUS_FOREGROUND, MENU_ITEM_DESCRIPTION_FONT_SIZE,
-            MENU_ITEM_DESCRIPTION_FOREGROUND, MENU_ITEM_DESTRUCTIVE_FOREGROUND, MENU_ITEM_FOCUS,
-            MENU_ITEM_FOCUS_FOREGROUND, MENU_ITEM_GAP, MENU_ITEM_ICON_FOREGROUND,
-            MENU_ITEM_PADDING_X, MENU_MIN_WIDTH, MENU_PADDING, MENU_SHEET_PADDING,
-            MENU_SHEET_RADIUS, MENU_SUB_OFFSET, ROW_GROUP, check_at_start, check_icon,
-            check_size_token, end_lane, highlight, icon_at_end, item_grows, item_row,
-            item_separator, item_separator_drawn, leading_drawn, menu_as_sheet, menu_presentation,
-            menu_size, pressed, provide_menu_look, row_icon_color, separator, shortcut,
+            self, MENU_FOREGROUND, MENU_ITEM_DESCRIPTION_FOCUS_FOREGROUND,
+            MENU_ITEM_DESCRIPTION_FONT_SIZE, MENU_ITEM_DESCRIPTION_FOREGROUND,
+            MENU_ITEM_DESTRUCTIVE_FOREGROUND, MENU_ITEM_FOCUS, MENU_ITEM_FOCUS_FOREGROUND,
+            MENU_ITEM_GAP, MENU_ITEM_ICON_FOREGROUND, MENU_ITEM_PADDING_X, MENU_MIN_WIDTH,
+            MENU_PADDING, MENU_SHEET_PADDING, MENU_SHEET_RADIUS, MENU_SUB_OFFSET, ROW_GROUP,
+            check_at_start, check_icon, check_size_token, end_lane, highlight, icon_at_end,
+            item_grows, item_row, item_separator, item_separator_drawn, leading_drawn,
+            menu_as_sheet, menu_presentation, menu_size, pressed, provide_menu_look,
+            row_icon_color, separator, shortcut,
         },
-        popup::{
-            self, CloseFocus, POPOVER_BORDER, POPOVER_MARGIN, POPOVER_OFFSET, set_popup_style,
-        },
+        popup::{self, CloseFocus, POPOVER_MARGIN, POPOVER_OFFSET, Paint, set_popup_style},
         size::Size,
         trigger,
         typography::{line_height, medium},
     },
     theme::{
         Theme,
-        semantic::{BORDER_WIDTH, OPACITY_DISABLED, OVERLAY, POPOVER_FOREGROUND},
+        semantic::{BORDER_WIDTH, OPACITY_DISABLED, OVERLAY},
         theme,
     },
 };
@@ -247,7 +246,7 @@ fn popup_look(t: Theme, side: Placement, align: Align) -> StyleRefinement {
 /// A menu's popup without its scale origin: the popup surface,
 /// `menu-padding` inside, at least `menu-min-width` wide.
 pub(crate) fn popup_surface(t: Theme) -> StyleRefinement {
-    popup::surface(StyleRefinement::default(), t)
+    popup::surface_in(StyleRefinement::default(), t, &menu::PAINT)
         .p(move || t.length(MENU_PADDING))
         .min_w(move || t.length(MENU_MIN_WIDTH))
 }
@@ -255,7 +254,7 @@ pub(crate) fn popup_surface(t: Theme) -> StyleRefinement {
 /// The menu's sheet: [`sheet_panel`] with `menu-sheet-padding` inside, the
 /// bottom safe area below it.
 pub(crate) fn sheet_look(t: Theme) -> StyleRefinement {
-    sheet_edges(t)
+    sheet_edges(t, &menu::PAINT)
         .px(move || t.length(MENU_SHEET_PADDING))
         .pt(move || t.length(MENU_SHEET_PADDING))
         .pb(move || t.length(MENU_SHEET_PADDING) + safe_area().bottom)
@@ -265,8 +264,8 @@ pub(crate) fn sheet_look(t: Theme) -> StyleRefinement {
 /// `menu-sheet-padding`) or of a panel that lays out its own content
 /// (`DatePicker`'s): the menu's sheet without padding, but the bottom
 /// safe area.
-pub(crate) fn sheet_panel(t: Theme) -> StyleRefinement {
-    sheet_edges(t).pb(move || safe_area().bottom)
+pub(crate) fn sheet_panel(t: Theme, paint: &'static Paint) -> StyleRefinement {
+    sheet_edges(t, paint).pb(move || safe_area().bottom)
 }
 
 /// A sheet's surface without padding: the popup surface's fill and text,
@@ -276,11 +275,11 @@ pub(crate) fn sheet_panel(t: Theme) -> StyleRefinement {
 /// (a slide, the backdrop fading with it), which they would drag. Built
 /// from [`popup::surface_fill`], not on the popup's edge and corners: a
 /// static value over those bound ones would not take.
-fn sheet_edges(t: Theme) -> StyleRefinement {
-    popup::surface_fill(StyleRefinement::default(), t)
+fn sheet_edges(t: Theme, paint: &'static Paint) -> StyleRefinement {
+    popup::surface_fill(StyleRefinement::default(), t, paint)
         .rounded_t(move || t.length(MENU_SHEET_RADIUS))
         .border_t(move || t.length(BORDER_WIDTH))
-        .border_color(move || t.color(POPOVER_BORDER))
+        .border_color(move || t.color(paint.edge))
 }
 
 /// A sheet's `look` with the app's `contentStyle` over it, across the
@@ -332,7 +331,7 @@ macro_rules! row_look {
                     if destructive() {
                         t.color(MENU_ITEM_DESTRUCTIVE_FOREGROUND)
                     } else {
-                        t.color(POPOVER_FOREGROUND)
+                        t.color(MENU_FOREGROUND)
                     }
                 })
                 .group_named(ROW_GROUP)
@@ -1143,7 +1142,7 @@ pub fn DropdownMenuLabel(props: DropdownMenuLabelProps, _cx: Scope<NoEvent>) -> 
         view().flex_row()
     } else {
         item_row(view(), t, move || size.get())
-            .text_color(move || t.color(POPOVER_FOREGROUND))
+            .text_color(move || t.color(MENU_FOREGROUND))
             .font_weight(medium(t))
     };
     el.role(AccessibilityRole::Header)
@@ -1249,7 +1248,7 @@ pub fn DropdownMenuSub(
     let back_label = props.back_label;
     let side = move || t.length(icon_size_token(size.get()));
     let back = item_row(view(), t, move || size.get())
-        .text_color(move || t.color(POPOVER_FOREGROUND))
+        .text_color(move || t.color(MENU_FOREGROUND))
         .active(move |s| pressed(s, t, || false))
         .child(row_icon_color(
             icon_view(t, || IconName::ChevronLeft, side),
@@ -1446,7 +1445,7 @@ pub fn DropdownMenuSubTrigger(
         })
         .text_color(move || {
             if disabled() {
-                t.color(POPOVER_FOREGROUND)
+                t.color(MENU_FOREGROUND)
             } else {
                 t.color(MENU_ITEM_FOCUS_FOREGROUND)
             }

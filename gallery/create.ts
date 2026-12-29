@@ -1,8 +1,9 @@
 // A look, put together from independent choices: a style (shape, size, how a
-// control is drawn), a base (the grays and the surfaces), an accent, the
-// charts' color, a radius, a font, and how buttons, fields, menus, icons and
-// shadows are drawn. `compose` turns the choices into a theme file. Every
-// choice's first option, `default`, leaves the matter to the style.
+// control is drawn), a base (the grays and the surfaces), a theme (the
+// primary color), the charts' color, the fonts of titles and of text, the
+// icon library, a radius, and the menus' colors. `compose` turns the choices
+// into a theme file. A choice's first option leaves the matter to the style
+// or to the choice before it; `shownOption` says what that comes to.
 //
 // Plain data and functions, no NSH: the gallery's theme studio, the website
 // (`website/src/lib/theme-css.ts`) and the script that writes the registry's
@@ -251,13 +252,8 @@ interface Recipe extends Option {
 const find = <T extends Option>(list: T[], id: string) => list.find((o) => o.id === id);
 
 const DEFAULT: Recipe = { id: "default", label: "Default", vars: {} };
-const both = (vars: Vars): CssVars => ({ light: vars, dark: vars });
 
 const px = (n: number) => `${Math.max(0, n)}px`;
-
-/** The controls' corners at the seed `r`, as the library derives them (`radius-md`). Numbers, not `var()`: NSH reads a
- * theme file's lengths by themselves, without the library's derived tokens. */
-const controlRadii = (r: number): Vars => ({ "button-radius": px(r - 2), "toggle-radius": px(r - 2), "filter-chip-radius": px(r - 2) });
 
 /** Without the corners a style gives its parts, so that they come from `radius` again. */
 const withoutCorners = (vars: CssVars | undefined): CssVars | undefined =>
@@ -276,84 +272,129 @@ const radius = (id: string, label: string, r: number): Recipe => ({
   },
 });
 
-const radii: Recipe[] = [DEFAULT, radius("none", "None", 0), radius("small", "Small", 6), radius("medium", "Medium", 10), radius("large", "Large", 16)];
+const radii: Recipe[] = [{ ...DEFAULT, label: "As the style" }, radius("none", "None", 0), radius("small", "Small", 6), radius("medium", "Medium", 10), radius("large", "Large", 16)];
 
-const fonts: (Recipe & { family: string })[] = [
-  { ...DEFAULT, family: "" },
-  { id: "system", label: "System", family: '-apple-system, system-ui, "Segoe UI", sans-serif', vars: {} },
-  { id: "humanist", label: "Humanist", family: '"Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif', vars: {} },
-  { id: "serif", label: "Serif", family: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif', vars: {} },
-  { id: "mono", label: "Mono", family: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace', vars: {} },
+/** A font, by its family. */
+interface Font extends Option {
+  family: string;
+}
+
+const fonts: Font[] = [
+  { id: "system", label: "System", family: '-apple-system, system-ui, "Segoe UI", sans-serif' },
+  { id: "humanist", label: "Humanist", family: '"Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif' },
+  { id: "serif", label: "Serif", family: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif' },
+  { id: "mono", label: "Mono", family: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace' },
   // nsh.dev's face. An app ships its file; without it, the next of the list shows.
-  { id: "figtree", label: "Figtree", family: 'Figtree, "Avenir Next", system-ui, sans-serif', vars: {} },
-].map((f) => ({ ...f, vars: f.family ? { theme: { "font-sans": f.family } } : {} }));
+  { id: "figtree", label: "Figtree", family: 'Figtree, "Avenir Next", system-ui, sans-serif' },
+];
+const fontVars = (name: string, id: string): CssVars => {
+  const family = find(fonts, id)?.family;
+  return family ? { theme: { [name]: family } } : {};
+};
 
-const buttons: Recipe[] = [
-  DEFAULT,
-  // Its corners come from the look's radius (`compose`).
-  { id: "rounded", label: "Rounded", vars: {} },
-  { id: "pill", label: "Pill", vars: { theme: { "button-radius": "9999px", "toggle-radius": "9999px", "filter-chip-radius": "9999px" } } },
+/** The sets the library's icons come from, `icon-library`'s values in its order. */
+const icons: Recipe[] = ["Lucide", "Tabler", "Phosphor", "Remix"].map((label, i) => ({
+  id: label.toLowerCase(),
+  label: label === "Remix" ? "Remix Icon" : label,
+  vars: i === 0 ? {} : { theme: { "icon-library": String(i) } },
+}));
+
+// ---------------------------------------------------------------- menus
+
+/** How menus and lists are colored: as the page's popups, or as the other appearance's, solid or letting the page through. */
+interface Menu extends Option {
+  inverted?: boolean;
+  translucent?: boolean;
+}
+
+const menus: Menu[] = [
+  { id: "default", label: "Solid" },
+  { id: "inverted", label: "Inverted", inverted: true },
+  { id: "translucent", label: "Translucent", translucent: true },
+  { id: "inverted-translucent", label: "Inverted translucent", inverted: true, translucent: true },
 ];
 
-const fields: Recipe[] = [
-  DEFAULT,
-  { id: "outlined", label: "Outlined", vars: both({ "input-background": "transparent", "input-border": "var(--input)" }) },
-  { id: "filled", label: "Filled", vars: { theme: { "input-shadow": "0" }, ...both({ "input-background": "var(--muted)", "input-border": "transparent" }) } },
+const menuAccents: Option[] = [
+  { id: "default", label: "Subtle" },
+  { id: "bold", label: "Bold" },
 ];
 
-const depths: Recipe[] = [
-  DEFAULT,
-  {
-    id: "flat",
-    label: "Flat",
-    vars: { theme: { "card-shadow": "0", "input-shadow": "0", "button-outline-shadow": "0", "toggle-outline-shadow": "0", "checkbox-shadow": "0", "switch-shadow": "0", "radio-group-item-shadow": "0", "tabs-trigger-selected-shadow": "0" } },
-  },
-  {
-    id: "raised",
-    label: "Raised",
-    vars: { theme: { "card-shadow": "3", "input-shadow": "1", "button-outline-shadow": "2", "toggle-outline-shadow": "2", "popover-shadow": "4", "tabs-trigger-selected-shadow": "2" } },
-  },
-];
+const DESTRUCTIVE = { light: "oklch(0.577 0.245 27.325)", dark: "oklch(0.704 0.191 22.216)" };
 
-const menus: Recipe[] = [
-  DEFAULT,
-  {
-    id: "bold",
-    label: "Bold",
-    vars: both({
-      "menu-item-focus": "var(--primary)",
-      "menu-item-focus-foreground": "var(--primary-foreground)",
-      "menu-item-description-focus-foreground": "var(--primary-foreground)",
-      "menu-item-check-focus-foreground": "var(--primary-foreground)",
-    }),
-  },
-];
+/** `look`'s value of the color `name` in `side`, the colors it refers to written out; the neutral base's where it sets none. */
+function colorOf(look: CssVars, side: "light" | "dark", name: string, seen: string[] = []): string {
+  const value = look[side]?.[name] ?? (name === "destructive" ? DESTRUCTIVE[side] : baseVars(bases[0])[side][name]);
+  if (value === undefined || seen.includes(name)) throw new Error(`no color ${name} for a menu`);
+  return value.replace(/var\(--([a-z0-9-]+)\)/g, (_, ref: string) => colorOf(look, side, ref, [...seen, name]));
+}
 
-/** Icons' lines, in units of the 24-unit box they are drawn in; Lucide's own are 2. */
-const icons: Recipe[] = [
-  DEFAULT,
-  ...([["thin", "Thin", 1.5], ["regular", "Regular", 2], ["bold", "Bold", 2.5]] as const).map(
-    ([id, label, width]): Recipe => ({ id, label, vars: { theme: { "icon-stroke-width": String(width) } } }),
-  ),
-];
+/** The menus' tokens over `look`, which they take their colors from. */
+function menuVars(look: CssVars, menu: Menu | undefined, bold: boolean): CssVars {
+  const side = (here: "light" | "dark"): Vars => {
+    const there = menu?.inverted ? (here === "light" ? "dark" : "light") : here;
+    // A color of the menu's appearance: by its name where that is the page's, so that it follows the token.
+    const color = (name: string) => (there === here ? `var(--${name})` : colorOf(look, there, name));
+    const through = (name: string, percent: number) => `color-mix(in oklab, ${color(name)} ${percent}%, transparent)`;
+    const vars: Vars = {};
+    if (menu?.inverted) {
+      Object.assign(vars, {
+        menu: color("popover"),
+        "menu-foreground": color("popover-foreground"),
+        "menu-border": color("border"),
+        "menu-muted-foreground": color("muted-foreground"),
+        "menu-placeholder-foreground": color("muted-foreground"),
+        "menu-separator": color("border"),
+        "menu-item-focus": color("accent"),
+        "menu-item-focus-foreground": color("accent-foreground"),
+        "menu-item-description-focus-foreground": color("accent-foreground"),
+        "menu-item-destructive-foreground": color("destructive"),
+        "menu-item-destructive-focus": through("destructive", 20),
+        // These take a menu's highlight for theirs, on the page.
+        "tree-item-selected": "var(--accent)",
+        "tree-item-selected-foreground": "var(--accent-foreground)",
+        "tree-item-chevron-foreground": "var(--muted-foreground)",
+        "time-field-segment-focus": "var(--accent)",
+        "time-field-segment-focus-foreground": "var(--accent-foreground)",
+      });
+    }
+    if (menu?.translucent) {
+      Object.assign(vars, {
+        menu: through("popover", 72),
+        "menu-border": through("popover-foreground", 12),
+        "menu-separator": through("popover-foreground", 10),
+        "menu-item-focus": through("popover-foreground", 10),
+        "menu-item-focus-foreground": color("popover-foreground"),
+        "menu-item-description-focus-foreground": color("popover-foreground"),
+      });
+    }
+    if (bold) {
+      Object.assign(vars, {
+        "menu-item-focus": color("primary"),
+        "menu-item-focus-foreground": color("primary-foreground"),
+        "menu-item-description-focus-foreground": color("primary-foreground"),
+        "menu-shortcut-focus-foreground": color("primary-foreground"),
+        "menu-item-check-focus-foreground": color("primary-foreground"),
+      });
+    }
+    return vars;
+  };
+  return { theme: menu?.translucent ? { "menu-backdrop-blur": "24px" } : {}, light: side("light"), dark: side("dark") };
+}
 
 // ---------------------------------------------------------------- choices
-
-const own: Option = { id: "default", label: "Default" };
 
 /** Every choice, in the order the studio lists them. New options go at a list's end: a look's code holds positions. */
 export const axes = {
   style: { label: "Style", options: styles as Option[] },
-  base: { label: "Base color", options: [own, ...bases] },
-  accent: { label: "Accent", options: [own, ...accents] },
-  chart: { label: "Charts", options: [{ id: "default", label: "As the accent" }, ...accents] },
+  base: { label: "Base Color", options: [{ id: "default", label: "As the style" }, ...bases] },
+  accent: { label: "Theme", options: [{ id: "default", label: "As the base color" }, ...accents] },
+  chart: { label: "Chart Color", options: [{ id: "default", label: "As the theme" }, ...accents] },
+  heading: { label: "Heading", options: [{ id: "default", label: "As the font" }, ...fonts] },
   font: { label: "Font", options: fonts as Option[] },
+  icon: { label: "Icon Library", options: icons as Option[] },
   radius: { label: "Radius", options: radii as Option[] },
-  button: { label: "Buttons", options: buttons as Option[] },
-  field: { label: "Fields", options: fields as Option[] },
-  depth: { label: "Depth", options: depths as Option[] },
-  menu: { label: "Menu highlight", options: menus as Option[] },
-  icon: { label: "Icon weight", options: icons as Option[] },
+  menu: { label: "Menu", options: menus as Option[] },
+  menuAccent: { label: "Menu Accent", options: menuAccents },
 };
 
 export type Axis = keyof typeof axes;
@@ -365,13 +406,12 @@ const plain: Choices = {
   base: "default",
   accent: "default",
   chart: "default",
-  font: "default",
+  heading: "default",
+  font: "system",
+  icon: "lucide",
   radius: "default",
-  button: "default",
-  field: "default",
-  depth: "default",
   menu: "default",
-  icon: "default",
+  menuAccent: "default",
 };
 
 /** The ready-made looks: each a style, a base and an accent made for one another. */
@@ -386,7 +426,7 @@ export const looks: Look[] = [
   look("nsh", "NSH", { style: "nsh", font: "figtree" }),
   look("longbridge", "Longbridge", { style: "market", base: "ink", accent: "longbridge" }),
   look("violet", "Violet", { style: "soft", base: "mauve", accent: "violet" }),
-  look("blue", "Blue", { style: "crisp", base: "slate", accent: "blue", menu: "bold" }),
+  look("blue", "Blue", { style: "crisp", base: "slate", accent: "blue", menuAccent: "bold" }),
   look("paper", "Paper", { style: "editorial", base: "sand", accent: "clay", font: "serif" }),
   look("mono", "Mono", { style: "sharp", base: "zinc", font: "mono" }),
 ];
@@ -417,17 +457,37 @@ export function compose(c: Choices): CssVars {
   const shape = merge(
     c.radius === DEFAULT.id ? [style] : [withoutCorners(style), find(radii, c.radius)?.vars],
   );
-  const seed = parseFloat(shape.theme?.radius ?? "10px");
-  return merge([
+  const look = merge([
     shape,
     palette(c.base, c.accent, c.chart),
-    c.button === "rounded" ? { theme: controlRadii(seed) } : find(buttons, c.button)?.vars,
-    find(fields, c.field)?.vars,
-    find(depths, c.depth)?.vars,
-    find(menus, c.menu)?.vars,
     find(icons, c.icon)?.vars,
-    find(fonts, c.font)?.vars,
+    // The system's is what an app without a font has.
+    c.font === plain.font ? null : fontVars("font-sans", c.font),
+    fontVars("font-heading", c.heading),
   ]);
+  return merge([look, menuVars(look, find(menus, c.menu), c.menuAccent === "bold")]);
+}
+
+/** The option `axis` comes to in `c`: what is chosen, or what the first option leaves it to. */
+export function shownOption(axis: Axis, c: Choices): Option {
+  const chosen = find(axes[axis].options, c[axis])!;
+  if (chosen.id !== "default") return chosen;
+  switch (axis) {
+    case "base": {
+      const style = find(styles, c.style)!;
+      return style.file?.cssVars.light?.background ? { ...chosen, label: style.label } : { ...chosen, label: "Neutral" };
+    }
+    case "accent":
+      return { ...chosen, label: shownOption("base", c).label };
+    case "chart":
+      return { ...chosen, label: shownOption("accent", c).label };
+    case "heading":
+      return { ...chosen, label: shownOption("font", c).label };
+    case "radius":
+      return { ...chosen, label: `${parseFloat(compose(c).theme?.radius ?? "10")} px` };
+    default:
+      return chosen;
+  }
 }
 
 /** The densities, which go over any look. */
@@ -441,8 +501,8 @@ export const densities: { id: string; label: string; file: ThemeFile | null }[] 
 const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 /** What a code holds, lowest bits first, with the bits each has. A code is one number written in base 62, so what
- * is at its default in the high bits costs no letters: the choices made most often come first. The order and the
- * widths are fixed; a new choice goes at the end, its default option first. 46 of a number's 53 safe bits are used. */
+ * is at its first option in the high bits costs no letters: the choices made most often come first. The order and the
+ * widths are fixed; a new choice goes at the end, its default option first. 47 of a number's 53 safe bits are used. */
 const fieldsOfCode: [Axis | "density", number][] = [
   ["style", 5],
   ["accent", 6],
@@ -450,17 +510,35 @@ const fieldsOfCode: [Axis | "density", number][] = [
   ["font", 5],
   ["chart", 6],
   ["radius", 3],
-  ["button", 3],
-  ["field", 3],
-  ["depth", 3],
-  ["menu", 2],
   ["density", 2],
   ["icon", 3],
+  ["heading", 5],
+  ["menu", 3],
+  ["menuAccent", 2],
 ];
+
+/** What a code of the first version, `a`, holds. The choices since left to the style (buttons, fields, depth, icon
+ * weight) are passed over: such a link opens the rest of its look. */
+const fieldsOfFirst: [Axis | "density" | null, number][] = [
+  ["style", 5],
+  ["accent", 6],
+  ["base", 5],
+  ["font", 5],
+  ["chart", 6],
+  ["radius", 3],
+  [null, 3],
+  [null, 3],
+  [null, 3],
+  ["menuAccent", 2],
+  ["density", 2],
+  [null, 3],
+];
+/** Its fonts had a first option, `default`, for the system's. */
+const fontsOfFirst = [{ id: plain.font }, ...fonts];
 
 const optionsOf = (name: Axis | "density"): { id: string }[] => (name === "density" ? densities : axes[name].options);
 
-/** The look `c`, with a density, as a short code for an address: `a`, the format's version, then the number. */
+/** The look `c`, with a density, as a short code for an address: `b`, the format's version, then the number. */
 export function encode(c: Choices, density = "default"): string {
   let n = 0;
   let unit = 1;
@@ -473,18 +551,23 @@ export function encode(c: Choices, density = "default"): string {
     digits = DIGITS[n % 62] + digits;
     n = Math.floor(n / 62);
   } while (n > 0);
-  return `a${digits}`;
+  return `b${digits}`;
 }
 
-/** What `code` holds, or null when it is no code of this version, or names an option this one does not have. */
+/** What `code` holds, or null when it is no code of a version known here, or names an option this one does not have. */
 export function decode(code: string): { choices: Choices; density: string } | null {
-  if (!/^a[0-9A-Za-z]{1,8}$/.test(code)) return null;
+  if (!/^[ab][0-9A-Za-z]{1,8}$/.test(code)) return null;
   let n = 0;
   for (const digit of code.slice(1)) n = n * 62 + DIGITS.indexOf(digit);
   const choices = { ...plain };
   let density = "default";
-  for (const [name, bits] of fieldsOfCode) {
-    const option = optionsOf(name)[n % 2 ** bits];
+  const first = code[0] === "a";
+  for (const [name, bits] of first ? fieldsOfFirst : fieldsOfCode) {
+    if (name === null) {
+      n = Math.floor(n / 2 ** bits);
+      continue;
+    }
+    const option = (first && name === "font" ? fontsOfFirst : optionsOf(name))[n % 2 ** bits];
     if (!option) return null;
     if (name === "density") density = option.id;
     else choices[name] = option.id;
@@ -499,18 +582,22 @@ export function themeOf(code: string): CssVars | null {
   return look && merge([compose(look.choices), densities.find((d) => d.id === look.density)?.file?.cssVars]);
 }
 
-/** Another look at random: `random` gives a number from 0 to 1, `keep` names the choices that stay. Details stay with the style more often than not. */
+/** Another look at random: `random` gives a number from 0 to 1, `keep` names the choices that stay. Details stay at their first option more often than not. */
 export function shuffle(now: Choices, keep: Axis[], random: () => number = Math.random): Choices {
   const pick = (list: Option[]) => list[Math.floor(random() * list.length)].id;
   const out = { ...now };
   for (const axis of axisNames) {
     if (keep.includes(axis)) continue;
     const { options } = axes[axis];
-    const color = axis === "style" || axis === "base" || axis === "accent";
-    out[axis] = color ? pick(axis === "style" ? options : options.slice(1)) : random() < 0.6 ? "default" : pick(options);
+    if (axis === "style" || axis === "icon") out[axis] = pick(options);
+    else if (axis === "base" || axis === "accent") out[axis] = pick(options.slice(1));
+    else out[axis] = random() < 0.6 ? options[0].id : pick(options);
   }
   return out;
 }
+
+/** A font's family, for its name to show it; null for an option that is no font. */
+export const familyOf = (id: string): string | null => find(fonts, id)?.family ?? null;
 
 /** The colors that stand for an option: a base's grays, an accent's fill. */
 export function swatch(axis: Axis, id: string, scheme: "light" | "dark"): string | null {

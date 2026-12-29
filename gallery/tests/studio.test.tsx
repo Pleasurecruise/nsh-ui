@@ -3,7 +3,7 @@
 // makes the look the visitor's own, and a preset puts it back.
 
 import { expect, open, test } from "nsh/test";
-import { axes, axisNames, compose, decode, encode, looks, shuffle } from "../create";
+import { axes, axisNames, compose, decode, encode, looks, shownOption, shuffle } from "../create";
 import { themeBetween } from "../morph";
 import { box, FILTER, HEIGHT, TIMEOUT, WIDTH } from "./gallery";
 
@@ -19,19 +19,24 @@ test("a look's code gives the look and its density back", () => {
   // Every choice at its last option still fits.
   const last = Object.fromEntries(axisNames.map((axis) => [axis, axes[axis].options.at(-1)!.id])) as typeof looks[0]["choices"];
   expect(decode(encode(last, "compact"))).toEqual({ choices: last, density: "compact" });
-  for (const code of ["", "a", "b0", "a-1", "azzzzzzzz", "a0000000000"]) expect(decode(code)).toBe(null);
+  for (const code of ["", "a", "c0", "a-1", "azzzzzzzz", "a0000000000"]) expect(decode(code)).toBe(null);
 });
 
 test("the codes of links already shared stay", () => {
   expect(looks.map((l) => `${l.id} ${encode(l.choices)}`)).toEqual([
-    "neutral a0",
-    "nsh a1NFB",
-    "longbridge a2CI",
-    "violet a3Hv",
-    "blue a9g59Oaa",
-    "paper atR0",
-    "mono a17GH",
+    "neutral b0",
+    "nsh b16C9",
+    "longbridge b2CI",
+    "violet b3Hv",
+    "blue b2UrKPwCS",
+    "paper bcNy",
+    "mono bqDF",
   ]);
+  // The first version's.
+  const first = ["a0", "a1NFB", "a2CI", "a3Hv", "a9g59Oaa", "atR0", "a17GH"];
+  expect(first.map((code) => decode(code)?.choices)).toEqual(looks.map((l) => l.choices));
+  // Buttons, fields, depth and icon weight are the style's now: Longbridge with pills and bold icons is Longbridge.
+  expect(decode("a7UcKaOLi")).toEqual({ choices: looks[2].choices, density: "default" });
 });
 
 test("a shuffle keeps what is locked", () => {
@@ -64,15 +69,30 @@ test("a chosen radius replaces every corner of the style", () => {
   expect(corners(compose({ ...look("violet"), radius: "small" }))).toEqual(["radius"]);
   expect(compose({ ...look("violet"), radius: "none" }).theme?.["card-radius"]).toBe("0px");
   expect(compose({ ...look("violet"), radius: "none" }).theme?.["switch-radius"]).toBe("0px");
-  expect(compose({ ...look("violet"), button: "rounded" }).theme?.["button-radius"]).toBe("12px");
 });
 
-test("icons are as heavy as the style has them, until a weight is chosen", () => {
+test("a row says what its first option comes to", () => {
   const look = (id: string) => looks.find((l) => l.id === id)!.choices;
-  const weight = (choices: ReturnType<typeof look>) => compose(choices).theme?.["icon-stroke-width"];
-  expect(["neutral", "paper", "mono"].map((id) => weight(look(id)))).toEqual([undefined, "1.5", "2.5"]);
-  expect(weight({ ...look("paper"), icon: "regular" })).toBe("2");
-  expect(weight({ ...look("neutral"), icon: "bold" })).toBe("2.5");
+  const shown = (id: string) => axisNames.map((axis) => shownOption(axis, look(id)).label);
+  expect(shown("neutral")).toEqual(["Classic", "Neutral", "Neutral", "Neutral", "System", "System", "Lucide", "10 px", "Solid", "Subtle"]);
+  expect(shown("nsh").slice(0, 6)).toEqual(["NSH", "NSH", "NSH", "NSH", "Figtree", "Figtree"]);
+  expect(shown("paper").slice(0, 6)).toEqual(["Editorial", "Sand", "Clay", "Clay", "Serif", "Serif"]);
+});
+
+test("a menu takes the other appearance's colors, and what the page has stays", () => {
+  const blue = looks.find((l) => l.id === "blue")!.choices;
+  const plain = compose({ ...blue, menuAccent: "default" });
+  const inverted = compose({ ...blue, menuAccent: "default", menu: "inverted" });
+  for (const [here, there] of [["light", "dark"], ["dark", "light"]] as const) {
+    expect(inverted[here]!.menu).toBe(plain[there]!.popover);
+    expect(inverted[here]!["menu-item-focus"]).toBe(plain[there]!.accent);
+    expect(inverted[here]!.popover).toBe(plain[here]!.popover);
+    // Bold is the menu's appearance's primary: the page's would not read on it.
+    expect(compose({ ...blue, menu: "inverted" })[here]!["menu-item-focus"]).toBe(plain[there]!.primary);
+  }
+  expect(compose({ ...blue, menu: "translucent" }).theme!["menu-backdrop-blur"]).toBe("24px");
+  // Of a look without colors of its own, the library's.
+  expect("menu" in compose({ ...looks[0].choices, menu: "inverted" }).light!).toBe(true);
 });
 
 test(
@@ -90,7 +110,7 @@ test(
         await app.press(`label:${axes[axis].label} >> nth=0`);
         await app.waitFor(`role:option[${option.label}]`);
         await app.press(`role:option[${option.label}]`);
-        await app.waitUntil(() => app.count("role:option") === 0);
+        await app.waitUntil(() => app.count(`role:option[${option.label}]`) === 0);
       }
     }
     await app.waitFor("text:Custom look");
@@ -155,7 +175,7 @@ test(
     await app.press("role:radio[Violet] >> nth=0");
     await app.press("role:radio[Compact] >> nth=0");
     await app.press("role:button[Keep Style when shuffling]");
-    await app.press("role:button[Keep Accent when shuffling]");
+    await app.press("role:button[Keep Theme when shuffling]");
     const link = async () => {
       await app.press("role:button[Copy link]");
       await app.waitFor("text:Link copied");

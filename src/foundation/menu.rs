@@ -4,9 +4,9 @@
 //! and checks, separators, shortcuts, group headings, and the
 //! sheet a touch screen shows the list in, from the `menu-*` tokens. A
 //! list of values (`Select`'s, `Combobox`'s) is drawn by one piece of code
-//! ([`list_look!`]). The popup
-//! around the rows is the popup surface (`popup`, the `popover-*`
-//! tokens). One set of tokens, so a theme that changes `menu-item-focus`
+//! ([`list_look!`]). The surface around the rows is the popup surface
+//! (`popup`, the `popover-*` tokens) in the menu's own colors (`menu`,
+//! `menu-foreground`, `menu-border`), which are the popup's by default. One set of tokens, so a theme that changes `menu-item-focus`
 //! changes them all. `DropdownMenu`'s spec owns them. Three of them are a
 //! host's conventions rather than values: whether rows draw leading icons
 //! (`menu-item-icon-visible`), whether groups are divided by a line
@@ -27,7 +27,7 @@ use nsh_core::{
 
 use super::{
     class::Classes,
-    field::INPUT_BORDER_WIDTH,
+    field::{INPUT_BORDER_WIDTH, INPUT_PLACEHOLDER_FOREGROUND},
     icon::{IconName, icon_view},
     labels::{self, Label},
     size::Size,
@@ -40,7 +40,7 @@ use crate::{
         input,
         separator::SEPARATOR_THICKNESS,
     },
-    foundation::popup::POPOVER_RADIUS,
+    foundation::popup::{POPOVER_BORDER, POPOVER_RADIUS, Paint},
     theme::host::host_choice,
     theme::{
         TRANSPARENT, Theme, Token, kind,
@@ -49,8 +49,9 @@ use crate::{
             ACCENT, ACCENT_FOREGROUND, BORDER, BORDER_WIDTH, CONTROL_HEIGHT_LG, CONTROL_HEIGHT_MD,
             CONTROL_HEIGHT_SM, CONTROL_HEIGHT_TOUCH_LG, CONTROL_HEIGHT_XS, DESTRUCTIVE,
             FONT_WEIGHT_SEMIBOLD, ICON_SIZE_LG, ICON_SIZE_MD, ICON_SIZE_SM, ICON_SIZE_XS,
-            MUTED_FOREGROUND, OPACITY_DISABLED, POPOVER_FOREGROUND, RADIUS_LG, TEXT_CONTROL_LG,
-            TEXT_CONTROL_MD, TEXT_CONTROL_SM, TEXT_CONTROL_XS, TEXT_SM, TOUCH_TARGET,
+            MUTED_FOREGROUND, OPACITY_DISABLED, POPOVER, POPOVER_FOREGROUND, RADIUS_LG,
+            TEXT_CONTROL_LG, TEXT_CONTROL_MD, TEXT_CONTROL_SM, TEXT_CONTROL_XS, TEXT_SM,
+            TOUCH_TARGET,
         },
     },
     tokens,
@@ -96,19 +97,35 @@ tokens! {
     /// the scale's tiers because it is derived). Drawn between 0 and half
     /// the row's height.
     MENU_ITEM_RADIUS: Length = "menu-item-radius" => |t| t.length(POPOVER_RADIUS) - t.length(MENU_PADDING) - t.length(BORDER_WIDTH),
+    /// A menu's and a list's surface (`DropdownMenu`, `ContextMenu`,
+    /// `Select`, `Combobox`, `Command`): a popup's unless the theme gives
+    /// menus their own, the dark appearance's colors in light, say.
+    MENU: Color = "menu" => |t| t.color(POPOVER),
+    /// The text on it.
+    MENU_FOREGROUND: Color = "menu-foreground" => |t| t.color(POPOVER_FOREGROUND),
+    /// Its edge.
+    MENU_BORDER: Color = "menu-border" => |t| t.color(POPOVER_BORDER),
+    /// The quiet text and icons on it: a row's icon and description, a
+    /// shortcut, a group's heading, what a list says while it is empty.
+    MENU_MUTED_FOREGROUND: Color = "menu-muted-foreground" => |t| t.color(MUTED_FOREGROUND),
+    /// The words in a list's empty search field.
+    MENU_PLACEHOLDER_FOREGROUND: Color = "menu-placeholder-foreground" => |t| t.color(INPUT_PLACEHOLDER_FOREGROUND),
+    /// How far what is behind a menu is blurred, for a `menu` that lets it
+    /// through (`#ffffffb3`). Not on Linux, where NSH draws no blur.
+    MENU_BACKDROP_BLUR: Length = "menu-backdrop-blur" => |t| t.px(0.0),
     /// The highlighted row's fill (the keys or the pointer on it).
     MENU_ITEM_FOCUS: Color = "menu-item-focus" => |t| t.color(ACCENT),
     /// The highlighted row's text and icons.
     MENU_ITEM_FOCUS_FOREGROUND: Color = "menu-item-focus-foreground" => |t| t.color(ACCENT_FOREGROUND),
     /// A row's leading icon and a submenu trigger's chevron.
-    MENU_ITEM_ICON_FOREGROUND: Color = "menu-item-icon-foreground" => |t| t.color(MUTED_FOREGROUND),
+    MENU_ITEM_ICON_FOREGROUND: Color = "menu-item-icon-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
     /// A destructive row's text and icons.
     MENU_ITEM_DESTRUCTIVE_FOREGROUND: Color = "menu-item-destructive-foreground" => |t| t.color(DESTRUCTIVE),
     /// A destructive row's fill while highlighted: `destructive` at 10 %,
     /// 20 % in the dark.
     MENU_ITEM_DESTRUCTIVE_FOCUS: Color = "menu-item-destructive-focus" => |t| t.light_dark(t.color(DESTRUCTIVE).opacity(0.1), t.color(DESTRUCTIVE).opacity(0.2)),
     /// A row's description: the line under its label.
-    MENU_ITEM_DESCRIPTION_FOREGROUND: Color = "menu-item-description-foreground" => |t| t.color(MUTED_FOREGROUND),
+    MENU_ITEM_DESCRIPTION_FOREGROUND: Color = "menu-item-description-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
     /// A highlighted row's description: the highlight's text color, which
     /// reads on its fill (`muted-foreground` on `accent` falls short of
     /// 4.5 : 1 in the default light theme).
@@ -119,7 +136,10 @@ tokens! {
     /// The line between groups of rows.
     MENU_SEPARATOR: Color = "menu-separator" => |t| t.color(BORDER),
     /// A shortcut's text at a row's end.
-    MENU_SHORTCUT_FOREGROUND: Color = "menu-shortcut-foreground" => |t| t.color(MUTED_FOREGROUND),
+    MENU_SHORTCUT_FOREGROUND: Color = "menu-shortcut-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
+    /// A highlighted row's shortcut: a highlight in a strong color (the
+    /// primary's) needs its own text's here.
+    MENU_SHORTCUT_FOCUS_FOREGROUND: Color = "menu-shortcut-focus-foreground" => |t| t.color(MENU_SHORTCUT_FOREGROUND),
     /// A shortcut's text size: Tailwind's `text-xs`, explanatory text.
     MENU_SHORTCUT_FONT_SIZE: Length = "menu-shortcut-font-size" => |t| t.px(12.0),
     /// The top corners of the sheet a touch screen shows a menu in.
@@ -127,7 +147,7 @@ tokens! {
     /// The space between the sheet's edge and its rows.
     MENU_SHEET_PADDING: Length = "menu-sheet-padding" => |t| t.length(SPACING) * 2.0,
     /// A list's group heading text (`Select`'s, `Combobox`'s, `Command`'s).
-    MENU_LABEL_FOREGROUND: Color = "menu-label-foreground" => |t| t.color(MUTED_FOREGROUND),
+    MENU_LABEL_FOREGROUND: Color = "menu-label-foreground" => |t| t.color(MENU_MUTED_FOREGROUND),
     /// A list's group heading text size: Tailwind's `text-xs`.
     MENU_LABEL_FONT_SIZE: Length = "menu-label-font-size" => |t| t.px(12.0),
     /// The weight of the part of a list row's title a query matches
@@ -169,7 +189,7 @@ tokens! {
     MENU_ITEM_FONT_WEIGHT: Number = "menu-item-font-weight" => |t| t.value(400.0),
     /// The check on a chosen row of a list (`Select`'s, `Combobox`'s) at
     /// rest: the surface's text color, as the row's title.
-    MENU_ITEM_CHECK_FOREGROUND: Color = "menu-item-check-foreground" => |t| t.color(POPOVER_FOREGROUND),
+    MENU_ITEM_CHECK_FOREGROUND: Color = "menu-item-check-foreground" => |t| t.color(MENU_FOREGROUND),
     /// The check on a highlighted row: the highlight's text color, as the
     /// row's title.
     MENU_ITEM_CHECK_FOCUS_FOREGROUND: Color = "menu-item-check-focus-foreground" => |t| t.color(MENU_ITEM_FOCUS_FOREGROUND),
@@ -585,9 +605,11 @@ pub fn end_lane<E: Styled>(el: E, t: Theme) -> E {
 
 /// A shortcut's text on `el`: at the row's end (`margin-left: auto`),
 /// `menu-shortcut-font-size` with its line height, letters 0.1 em apart
-/// (`tracking-widest`), in `menu-shortcut-foreground`; not laid out while
-/// `menu-shortcut-visible` is 0.
+/// (`tracking-widest`), in `menu-shortcut-foreground`, and
+/// `menu-shortcut-focus-foreground` while its row is focused or pressed;
+/// not laid out while `menu-shortcut-visible` is 0.
 pub fn shortcut<E: Styled>(el: E, t: Theme) -> E {
+    let lit = move || t.color(MENU_SHORTCUT_FOCUS_FOREGROUND);
     let font_size = move || t.length(MENU_SHORTCUT_FONT_SIZE);
     el.ml(auto())
         .flex_shrink_0()
@@ -595,6 +617,8 @@ pub fn shortcut<E: Styled>(el: E, t: Theme) -> E {
         .line_height(move || line_height(font_size()))
         .letter_spacing(move || font_size() * 0.1)
         .text_color(move || t.color(MENU_SHORTCUT_FOREGROUND))
+        .group_focus_within_named(ROW_GROUP, move |s| s.text_color(lit))
+        .group_active_named(ROW_GROUP, move |s| s.text_color(lit))
         .style_when(
             move || t.number(MENU_SHORTCUT_VISIBLE) == 0.0,
             |s| s.hidden(),
@@ -680,6 +704,14 @@ macro_rules! list_look {
 
 pub(crate) use list_look;
 
+/// What a menu's surface is painted with.
+pub(crate) const PAINT: Paint = Paint {
+    fill: MENU,
+    text: MENU_FOREGROUND,
+    edge: MENU_BORDER,
+    blur: Some(MENU_BACKDROP_BLUR),
+};
+
 /// The surface of a list: the popup surface, at least `menu-min-width`
 /// and `fit` wide (`nsh/base` makes it at least as wide as the trigger: a
 /// list with longer titles grows past it, its start edge still on the
@@ -688,10 +720,10 @@ pub(crate) use list_look;
 /// `style` last, but a sheet's width.
 pub(crate) fn list_surface(t: Theme, app: Style, fit: Points) -> Style {
     if list_as_sheet() {
-        return sheet_style(sheet_panel(t), &app);
+        return sheet_style(sheet_panel(t, &PAINT), &app);
     }
     let least = t.length(MENU_MIN_WIDTH).max(fit);
-    let look = super::popup::surface(StyleRefinement::default(), t).min_w(least);
+    let look = super::popup::surface_in(StyleRefinement::default(), t, &PAINT).min_w(least);
     Style::from(look).then(&app)
 }
 
