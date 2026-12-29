@@ -19,7 +19,7 @@ test("a look's code gives the look and its density back", () => {
   // Every choice at its last option still fits.
   const last = Object.fromEntries(axisNames.map((axis) => [axis, axes[axis].options.at(-1)!.id])) as typeof looks[0]["choices"];
   expect(decode(encode(last, "compact"))).toEqual({ choices: last, density: "compact" });
-  for (const code of ["", "a", "c0", "a-1", "azzzzzzzz", "a0000000000"]) expect(decode(code)).toBe(null);
+  for (const code of ["", "b", "a0", "b-1", "bzzzzzzzz", "b0000000000"]) expect(decode(code)).toBe(null);
 });
 
 test("the codes of links already shared stay", () => {
@@ -32,11 +32,6 @@ test("the codes of links already shared stay", () => {
     "paper bcNy",
     "mono bqDF",
   ]);
-  // The first version's.
-  const first = ["a0", "a1NFB", "a2CI", "a3Hv", "a9g59Oaa", "atR0", "a17GH"];
-  expect(first.map((code) => decode(code)?.choices)).toEqual(looks.map((l) => l.choices));
-  // Buttons, fields, depth and icon weight are the style's now: Longbridge with pills and bold icons is Longbridge.
-  expect(decode("a7UcKaOLi")).toEqual({ choices: looks[2].choices, density: "default" });
 });
 
 test("a shuffle keeps what is locked", () => {

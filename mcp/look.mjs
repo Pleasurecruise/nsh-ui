@@ -804,37 +804,17 @@ var fieldsOfCode = [
   ["menu", 3],
   ["menuAccent", 2]
 ];
-var fieldsOfFirst = [
-  ["style", 5],
-  ["accent", 6],
-  ["base", 5],
-  ["font", 5],
-  ["chart", 6],
-  ["radius", 3],
-  [null, 3],
-  [null, 3],
-  [null, 3],
-  ["menuAccent", 2],
-  ["density", 2],
-  [null, 3]
-];
-var fontsOfFirst = [{ id: plain.font }, ...fonts];
 var optionsOf = (name) => name === "density" ? densities : axes[name].options;
 function decode(code) {
-  if (!/^[ab][0-9A-Za-z]{1,8}$/.test(code))
+  if (!/^b[0-9A-Za-z]{1,8}$/.test(code))
     return null;
   let n = 0;
   for (const digit of code.slice(1))
     n = n * 62 + DIGITS.indexOf(digit);
   const choices = { ...plain };
   let density = "default";
-  const first = code[0] === "a";
-  for (const [name, bits] of first ? fieldsOfFirst : fieldsOfCode) {
-    if (name === null) {
-      n = Math.floor(n / 2 ** bits);
-      continue;
-    }
-    const option = (first && name === "font" ? fontsOfFirst : optionsOf(name))[n % 2 ** bits];
+  for (const [name, bits] of fieldsOfCode) {
+    const option = optionsOf(name)[n % 2 ** bits];
     if (!option)
       return null;
     if (name === "density")

@@ -517,25 +517,6 @@ const fieldsOfCode: [Axis | "density", number][] = [
   ["menuAccent", 2],
 ];
 
-/** What a code of the first version, `a`, holds. The choices since left to the style (buttons, fields, depth, icon
- * weight) are passed over: such a link opens the rest of its look. */
-const fieldsOfFirst: [Axis | "density" | null, number][] = [
-  ["style", 5],
-  ["accent", 6],
-  ["base", 5],
-  ["font", 5],
-  ["chart", 6],
-  ["radius", 3],
-  [null, 3],
-  [null, 3],
-  [null, 3],
-  ["menuAccent", 2],
-  ["density", 2],
-  [null, 3],
-];
-/** Its fonts had a first option, `default`, for the system's. */
-const fontsOfFirst = [{ id: plain.font }, ...fonts];
-
 const optionsOf = (name: Axis | "density"): { id: string }[] => (name === "density" ? densities : axes[name].options);
 
 /** The look `c`, with a density, as a short code for an address: `b`, the format's version, then the number. */
@@ -554,20 +535,15 @@ export function encode(c: Choices, density = "default"): string {
   return `b${digits}`;
 }
 
-/** What `code` holds, or null when it is no code of a version known here, or names an option this one does not have. */
+/** What `code` holds, or null when it is no code of this version, or names an option this one does not have. */
 export function decode(code: string): { choices: Choices; density: string } | null {
-  if (!/^[ab][0-9A-Za-z]{1,8}$/.test(code)) return null;
+  if (!/^b[0-9A-Za-z]{1,8}$/.test(code)) return null;
   let n = 0;
   for (const digit of code.slice(1)) n = n * 62 + DIGITS.indexOf(digit);
   const choices = { ...plain };
   let density = "default";
-  const first = code[0] === "a";
-  for (const [name, bits] of first ? fieldsOfFirst : fieldsOfCode) {
-    if (name === null) {
-      n = Math.floor(n / 2 ** bits);
-      continue;
-    }
-    const option = (first && name === "font" ? fontsOfFirst : optionsOf(name))[n % 2 ** bits];
+  for (const [name, bits] of fieldsOfCode) {
+    const option = optionsOf(name)[n % 2 ** bits];
     if (!option) return null;
     if (name === "density") density = option.id;
     else choices[name] = option.id;
