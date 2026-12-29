@@ -39,7 +39,7 @@ double click selects no text:
 
 | TSX | Rust | Type | Default | Notes |
 |---|---|---|---|---|
-| `children` | `.child(..)` / `.children(..)` | string, elements | — | The label: string children are its words, elements (an icon, a Badge) sit beside them, spaced by `gap` |
+| `children` | `.child(..)` / `.children(..)` | string, elements | — | The label: string children are its words, elements (an icon, a Badge) sit beside them, spaced by `gap`. Long words wrap ([Long labels](#long-labels)) |
 | `htmlFor` | `html_for` | TSX: `InputRef \| TextareaRef \| SelectRef \| ComboboxRef \| CheckboxRef \| SwitchRef \| DatePickerRef \| NumberInputRef`; Rust: `FieldRef`, from a `ComponentRef` of one of those | — | What a press focuses or presses. Named as React's `htmlFor`. A Label before its control gets the ref through a signal (below). Inside a [Field](field.md), `FieldLabel` names the field's control without it |
 | `disabled` | `disabled` | `boolean` | `false` | Dimmed (`opacity-disabled`), presses do nothing. The Label is also dimmed while the control `htmlFor` names is disabled (by its own `disabled`, its `Field`'s or its `FieldSet`'s), as CSS's `peer-disabled` would do; NSH has no `peer-*`, so the control tells it (G3). Pass `disabled` for a label that names no control |
 | `class` | `class` | `string` | — | The root's classes, merged last |
@@ -76,6 +76,20 @@ there is no `textClass`.
 
 No variants. **No `size`**: one size, `text-sm`, over fields of every size; a small label beside a
 small field uses `class="text-xs"`.
+
+### Long labels
+
+A label is as wide as its words, up to its parent's width, where a string wraps between its words and inside one
+longer than the line; an icon or a Badge beside it keeps its size.
+
+- Beside the control of a horizontal [Field](field.md) it shrinks to share the row, no narrower than its longest word,
+  as a `FieldLabel` does.
+- In a row of the app's it keeps its width, up to the row's: a control there does not shrink either, and would leave a
+  short label no room. `class="shrink"` lets it wrap beside what follows it.
+- A `Text` child, and any text from Rust, is the app's own element and lays itself out: `<Text class="shrink">` wraps,
+  `<Text class="shrink truncate">` is cut to one line; `text(..).flex_shrink(1.0)` in Rust.
+- Wrapped lines are as far apart as the text is tall (`leading-none`, [States](#states)), which is tight for more than
+  one line: a label expected to wrap takes a taller line (`class="leading-5"`), as `FieldLabel` has.
 
 ## States
 
