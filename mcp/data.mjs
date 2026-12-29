@@ -457,7 +457,7 @@ export const tokens = once(() => {
     return "number";
   };
   for (const name of Object.keys(theme)) out.set(name, kindOf(name));
-  // The seed table's fonts (`font-sans` / `font-mono`): NSH's, so not in
+  // The seed table's fonts (`font-sans`, `font-mono`, `font-heading`): NSH reads them, so not in
   // the library's default file.
   const seeds = section(read(join(ROOT, "docs/tokens.md")), "Three tiers") ?? "";
   for (const m of seeds.matchAll(/`(font-[a-z]+)`/g)) {

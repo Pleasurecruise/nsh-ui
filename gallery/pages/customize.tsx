@@ -230,7 +230,7 @@ function Fonts() {
           <Input
             size="sm"
             accessibilityLabel={name}
-            placeholder="System"
+            placeholder={name === "font-heading" ? "As the text" : "System"}
             value={isEdited(name) ? formatValue(name) : ""}
             onChange={({ value }) => (value.trim() === "" ? resetToken(name) : setToken("theme", name, value))}
           />
@@ -470,7 +470,7 @@ function TokenSections() {
       <PanelSection title="Seeds" note="Each one moves every component in proportion.">
         <Seeds />
       </PanelSection>
-      <PanelSection title="Type" note="Font families, and each text tier's size and line height. An empty family is the system's.">
+      <PanelSection title="Type" note="Font families, and each text tier's size and line height. An empty family is the system's, and titles' is the text's.">
         <View class="gap-5">
           <Fonts />
           <TextTiers />
@@ -621,7 +621,7 @@ function Export() {
         <View class="gap-6" style={wide() ? { width: 320 } : undefined}>
           <Step n="01">
             <Text class="text-sm leading-6" style={{ color: site().ink }}>
-              {`Save the file beside your app's nsh.json.${choices().font === "figtree" ? " Figtree is not in it: ship the font with your app, or the system's shows." : ""}`}
+              {`Save the file beside your app's nsh.json.${[choices().font, choices().heading].includes("figtree") ? " Figtree is not in it: ship the font with your app, or the system's shows." : ""}`}
             </Text>
           </Step>
           <Step n="02">

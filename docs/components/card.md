@@ -77,7 +77,7 @@ No events, no controlled values. Every part is optional; the order is the childr
 |---|---|---|
 | `Card` | `flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm` | A column; `card-gap` between parts; `card-padding` top and bottom; corners `card-radius`; border `border-width` × `card-border`; fill `card`; text color `card-foreground` (inherited by the text inside); shadow tier `card-shadow` |
 | `CardHeader` | `grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6`, `grid-cols-[1fr_auto]` with an action; `[.border-b]:pb-6` | A grid: rows `auto auto`, `items-start`, gap `card-header-gap`; `card-padding` left and right. Columns `1fr auto` when it has a `CardAction` (see "Implementation") |
-| `CardTitle` | `leading-none font-semibold` | Size `card-title-font-size`, line height 1 (`leading-none`, deliberately not the foundation's font size → line height), `font-weight-semibold` |
+| `CardTitle` | `leading-none font-semibold` | Size `card-title-font-size`, line height 1 (`leading-none`, deliberately not the foundation's font size → line height), `font-weight-semibold`, in `font-heading` |
 | `CardDescription` | `text-sm text-muted-foreground` | Size `card-description-font-size`, line height from the foundation's font size → line height (14 → 20, as `text-sm`), color `card-description-foreground` |
 | `CardAction` | `col-start-2 row-span-2 row-start-1 self-start justify-self-end` | Same |
 | `CardContent` | `px-6` | `card-padding` left and right |

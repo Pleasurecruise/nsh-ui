@@ -22,7 +22,7 @@ use crate::{
     foundation::{
         icon::{provide_icon_side, provide_text_color},
         size::Size,
-        typography::{line_height, semibold},
+        typography::{heading, line_height, semibold},
     },
     theme::{
         Theme,
@@ -349,7 +349,7 @@ pub fn AlertDialogTitle(props: AlertDialogTitleProps, _cx: Scope<NoEvent>) -> im
     let node = register_title();
     let font_size = move || t.length(DIALOG_TITLE_FONT_SIZE);
     after_media(
-        text("")
+        heading(text(""))
             .element_ref(&node)
             .role(AccessibilityRole::Header)
             .text_size(font_size)

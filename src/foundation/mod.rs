@@ -28,8 +28,8 @@ pub use field::field_look;
 pub use field_ref::FieldRef;
 pub use focus::focus_ring;
 pub use icon::{
-    Icon, IconElement, IconName, IconProps, icon, provide_icon_side, provide_icon_size,
-    provide_text_color,
+    Icon, IconElement, IconLibrary, IconName, IconProps, icon, provide_icon_side,
+    provide_icon_size, provide_text_color,
 };
 pub use press::{PointerType, PressEvent, press};
 pub use size::Size;

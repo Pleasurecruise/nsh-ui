@@ -24,6 +24,48 @@
       ]
     },
     {
+      "name": "nsh-icon-phosphor",
+      "version": "0.2.6",
+      "source": "crates.io",
+      "checksum": "sha256-fb2551cd1b849060cbfaef1cc6d527096baedebb2c48bf1b8338647b1040eb6a",
+      "dir": "nsh-icon-phosphor/0.2.6",
+      "module": "nsh-icon-phosphor/native",
+      "exports": {
+        "nsh-icon-phosphor": "tsx/index.ts"
+      },
+      "dependencies": [
+        "nsh-icon"
+      ]
+    },
+    {
+      "name": "nsh-icon-remix",
+      "version": "0.2.6",
+      "source": "crates.io",
+      "checksum": "sha256-734f0a28f93aa90700a185f6998020eb8f94078f1bd93493262149538d61782a",
+      "dir": "nsh-icon-remix/0.2.6",
+      "module": "nsh-icon-remix/native",
+      "exports": {
+        "nsh-icon-remix": "tsx/index.ts"
+      },
+      "dependencies": [
+        "nsh-icon"
+      ]
+    },
+    {
+      "name": "nsh-icon-tabler",
+      "version": "0.2.6",
+      "source": "crates.io",
+      "checksum": "sha256-6b170ca13c0477e3fe249dfdb1f046b78093b1ac01871a8eae04ec67d3d12880",
+      "dir": "nsh-icon-tabler/0.2.6",
+      "module": "nsh-icon-tabler/native",
+      "exports": {
+        "nsh-icon-tabler": "tsx/index.ts"
+      },
+      "dependencies": [
+        "nsh-icon"
+      ]
+    },
+    {
       "name": "nsh-ui",
       "version": "0.2.0",
       "path": "..",

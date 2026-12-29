@@ -280,7 +280,7 @@ In classes:
 
 | Part | This library |
 |---|---|
-| Surface | `foundation::popup::surface(t)`: fill `popover`, text `popover-foreground`, edge `border-width` × `popover-border`, corners `popover-radius` (8), shadow tier `popover-shadow` (3, `md`; submenus too, NSH gaps 3); plus padding `menu-padding` (4), at least `menu-min-width` (128) wide, as wide as its widest item |
+| Surface | The popup surface in the menu's colors: fill `menu`, text `menu-foreground`, edge `border-width` × `menu-border` (the `popover` ones by default), what is behind it blurred by `menu-backdrop-blur` (0), corners `popover-radius` (8), shadow tier `popover-shadow` (3, `md`; submenus too, NSH gaps 3); plus padding `menu-padding` (4), at least `menu-min-width` (128) wide, as wide as its widest item |
 | Item | A row, items centered: the icon `menu-item-gap` (4) from the label, parts of one control (the Design Guides' menu icon / label); what sits at the end (a shortcut, a submenu's chevron, a checkable item's check) `menu-item-end-gap` (8) from it, another lane; at least `menu-item-height-<size>` high, with (`menu-item-height-<size>` − the label's line) / 2 above and below its content (4 at `md`), so content taller than a line (an avatar, a block) makes it taller, its content centered; padding `menu-item-padding-x` (8) at the sides; corners `menu-item-radius` (3); text `menu-item-font-size-<size>` in `menu-item-font-weight` (400), one line (`truncate`); full width of the surface's inner box; while pressed (`active:`), the highlight at `menu-item-active-opacity` (1) |
 | Icon | `icon-size-<size>` (16 at `md`), `menu-item-icon-foreground`; none while `menu-item-icon-visible` is 0 |
 | Indicator column | At the row's end: checkbox and radio items end their label (and what sits at its end, a shortcut) at `menu-item-padding-x` + `icon-size-<size>` + `menu-item-end-gap` from the row's end (32 at `md`, shadcn/ui's `pr-8`); the indicator is a box `icon-size-<size>` square, `menu-item-padding-x` from the row's end, kept while unchecked so the rows line up, centered on the row; the check `icon-size-<size>` (radio items too: Decisions 11), in the item's text color. Their start is a plain row's: the icon or leading element, else the label at `menu-item-padding-x` |
@@ -361,7 +361,7 @@ No focus ring on items: the highlight is the focus (`outline-hidden`). The curso
 
 | | Desktops and desktop browsers (a tablet in a regular width and a foldable iPhone's inner screen too) | Phones, a tablet in a compact width |
 |---|---|---|
-| Form | The popup at the trigger: the surface above | A sheet at the bottom, full width: fill `popover`, top corners `menu-sheet-radius` (10), a top edge in `popover-border`, padding `menu-sheet-padding` (8) and the bottom safe area, no shadow; the backdrop `overlay` (a drawer's look: `rounded-t-lg border-t bg-background`, `bg-black/50`) |
+| Form | The popup at the trigger: the surface above | A sheet at the bottom, full width: fill `menu`, top corners `menu-sheet-radius` (10), a top edge in `menu-border`, padding `menu-sheet-padding` (8) and the bottom safe area, no shadow; the backdrop `overlay` (a drawer's look: `rounded-t-lg border-t bg-background`, `bg-black/50`) |
 | Item height | `control-height-<size> − 4` (20 / 24 / 28 / 32) | 44 / 44 / 44 / 48, full width; a popup on a touch screen uses these too |
 | Highlight | `focus:` from the pointer and the keys | `active:` while pressed |
 | Submenus | Cascade beside their item | Replace the items, a back row first (`chevron-left` and `backLabel`) |
@@ -441,20 +441,27 @@ a test keeps it current.
 | `menu-item-gap` | length | `spacing` | 4 |
 | `menu-item-end-gap` | length | `spacing × 2` | 8 |
 | `menu-item-radius` | length | `popover-radius − menu-padding − border-width` | 3 |
+| `menu` | color | `popover` |  |
+| `menu-foreground` | color | `popover-foreground` |  |
+| `menu-border` | color | `popover-border` |  |
+| `menu-muted-foreground` | color | `muted-foreground` |  |
+| `menu-placeholder-foreground` | color | `input-placeholder-foreground` |  |
+| `menu-backdrop-blur` | length | `0` | 0 |
 | `menu-item-focus` | color | `accent` |  |
 | `menu-item-focus-foreground` | color | `accent-foreground` |  |
-| `menu-item-icon-foreground` | color | `muted-foreground` |  |
+| `menu-item-icon-foreground` | color | `menu-muted-foreground` |  |
 | `menu-item-destructive-foreground` | color | `destructive` |  |
 | `menu-item-destructive-focus` | color | `light_dark(destructive × 10%, destructive × 20%)` |  |
-| `menu-item-description-foreground` | color | `muted-foreground` |  |
+| `menu-item-description-foreground` | color | `menu-muted-foreground` |  |
 | `menu-item-description-focus-foreground` | color | `menu-item-focus-foreground` |  |
 | `menu-item-description-font-size` | length | `pointer_touch(12, 14)` | 12 (touch 14) |
 | `menu-separator` | color | `border` |  |
-| `menu-shortcut-foreground` | color | `muted-foreground` |  |
+| `menu-shortcut-foreground` | color | `menu-muted-foreground` |  |
+| `menu-shortcut-focus-foreground` | color | `menu-shortcut-foreground` |  |
 | `menu-shortcut-font-size` | length | `12` | 12 |
 | `menu-sheet-radius` | length | `radius-lg` | 10 |
 | `menu-sheet-padding` | length | `spacing × 2` | 8 |
-| `menu-label-foreground` | color | `muted-foreground` |  |
+| `menu-label-foreground` | color | `menu-muted-foreground` |  |
 | `menu-label-font-size` | length | `12` | 12 |
 | `menu-item-match-font-weight` | number | `font-weight-semibold` | 600 |
 | `menu-item-icon-visible` | number | `1` | 1 |
@@ -465,7 +472,7 @@ a test keeps it current.
 | `menu-presentation` | number | `0` | 0 |
 | `menu-list-presentation` | number | `0` | 0 |
 | `menu-item-font-weight` | number | `400` | 400 |
-| `menu-item-check-foreground` | color | `popover-foreground` |  |
+| `menu-item-check-foreground` | color | `menu-foreground` |  |
 | `menu-item-check-focus-foreground` | color | `menu-item-focus-foreground` |  |
 | `menu-item-check-size-xs` | length | `icon-size-xs` | 12 |
 | `menu-item-check-size-sm` | length | `icon-size-sm` | 14 |
@@ -518,6 +525,13 @@ a test keeps it current.
   before; a phone app sets it to `border`.
 - `menu-item-active-opacity` is a pressed row's opacity: 1 by default, the highlight alone showing the press; a phone
   app's 0.7 dims the row under the finger.
+
+- `menu`, `menu-foreground`, `menu-border`, `menu-muted-foreground` and `menu-placeholder-foreground` are the colors of
+  every menu and list (`DropdownMenu`, `ContextMenu`, `Select`, `Combobox`, `Command`), apart from a popover's or a hover
+  card's: a theme draws its menus dark on a light page with them. A theme that changes `menu` changes the rest with it,
+  and `menu-item-focus`, `menu-separator` and `menu-item-destructive-foreground` where the page's do not read on it.
+- `menu-backdrop-blur` is for a `menu` that lets the page through (`#ffffffb3`). NSH draws no blur on Linux: the fill has
+  to read without it.
 
 Other tokens it reads: `popover`, `popover-foreground`, `popover-border`, `popover-radius`, `popover-shadow`,
 `popover-offset`, `popover-animate`, `overlay`, `icon-size-*`, `font-weight-medium`, `font-weight-semibold`,

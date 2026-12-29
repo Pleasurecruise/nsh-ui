@@ -25,7 +25,7 @@ use crate::{
     foundation::{
         icon::provide_text_color,
         shadow,
-        typography::{line_height, reset_inherited, semibold},
+        typography::{heading, line_height, reset_inherited, semibold},
     },
     theme::host::host_choice,
     theme::{
@@ -998,7 +998,7 @@ pub fn SheetTitle(props: SheetTitleProps, _cx: Scope<NoEvent>) -> impl IntoEleme
     let t = theme();
     let node = register_title();
     let font_size = move || t.length(SHEET_TITLE_FONT_SIZE);
-    text("")
+    heading(text(""))
         .element_ref(&node)
         .role(AccessibilityRole::Header)
         .text_size(font_size)

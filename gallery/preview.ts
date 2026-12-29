@@ -17,7 +17,7 @@
 //   section pressed there scrolls the frame (`preview-scroll`).
 //
 // The theme needs little here: every page of the site follows its changes already. The frame's address carries the look
-// it starts in, which an address of the page may have chosen (`?preset=blue`, `?look=a3Hv`) without saving it.
+// it starts in, which an address of the page may have chosen (`?preset=blue`, `?look=b3Hv`) without saving it.
 
 import { computed, host, signal, UrlScheme, untracked, type ViewRef, windowSize } from "nsh";
 import { launchParams, route } from "./router";

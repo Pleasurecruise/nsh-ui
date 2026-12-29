@@ -21,11 +21,11 @@ use common::{bounds, css, drawn_over, light, size, start, start_on, start_styled
 use nsh_core::{MountItem, NodeId, ViewKind, platform::Os, prelude::*};
 use nsh_testing::Headless;
 use nsh_ui::{
-    ScopeTokens, SelectEntry, SelectEvent, SelectItem, Size, ThemeAppearance,
+    ScopeTokens, SelectEntry, SelectEvent, SelectItem, Size, ThemeAppearance, button,
     components::button::BUTTON_GHOST_HOVER,
     dialog, dialog_content, dialog_title,
     foundation::{field::INPUT_BORDER_FOCUS, menu::MENU_ITEM_FOCUS},
-    select,
+    popover, select,
     theme::semantic::POPOVER,
     theme_scope, tooltip,
 };
@@ -1884,4 +1884,52 @@ fn list_presentation_reaches_nsh_bases_presentation() {
     app.run_for(Duration::from_millis(600)).unwrap();
     let popup = popup_of(&app, "role:option[Apple]");
     assert!(size(&app, &format!("view:{popup}")).0 < 800.0);
+}
+
+/// A `Select` and a `Popover` in a theme whose menus have their own
+/// colors.
+#[component]
+fn DarkMenus() -> impl IntoElement {
+    let tokens = ScopeTokens::new()
+        .set("menu", "#111827")
+        .set("menu-backdrop-blur", "12px");
+    theme_scope().tokens(tokens).child(
+        view()
+            .p(px(40.0))
+            .gap(px(8.0))
+            .child(select().accessibility_label("Fruit").items(fruits()))
+            .child(
+                popover().trigger(button().child("More")).child(
+                    view()
+                        .role(AccessibilityRole::Header)
+                        .child(text("Details")),
+                ),
+            ),
+    )
+}
+
+#[test]
+fn a_menus_colors_are_its_own() {
+    let mut app = start::<DarkMenus>(true);
+    let styles = watch_styles(&mut app);
+    open(&mut app, "Fruit");
+    let popup = popup_of(&app, "role:option[Apple]");
+    let list = styles.lock().unwrap().get(&popup).cloned().unwrap();
+    assert_eq!(Some(list.background_color.0), css("#111827"));
+    assert!(blurred(&list));
+    app.press("role:option[Apple]").unwrap();
+    app.run_for(Duration::from_millis(500)).unwrap();
+    app.press("role:button[More]").unwrap();
+    app.run_for(Duration::from_millis(500)).unwrap();
+    let popup = popup_of(&app, "text:Details");
+    let popover = styles.lock().unwrap().get(&popup).cloned().unwrap();
+    assert_eq!(Some(popover.background_color.0), light(POPOVER));
+    assert!(!blurred(&popover));
+}
+
+fn blurred(style: &nsh_core::ViewStyle) -> bool {
+    style
+        .effects
+        .as_ref()
+        .is_some_and(|e| !e.backdrop_filters.is_empty())
 }

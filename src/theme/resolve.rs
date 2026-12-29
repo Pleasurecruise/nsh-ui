@@ -94,6 +94,14 @@ impl Theme {
         Cx::new(scoped.as_deref(), &app, is_desktop()).sets_number(token.name(), token.default_fn())
     }
 
+    /// Whether a scope or the app gives the color `token` a value other
+    /// than its derived default ([`Self::sets_length`], of a color).
+    pub(crate) fn sets_color(&self, token: Token<kind::Color>) -> bool {
+        let scoped = self.scoped();
+        let app = tokens();
+        Cx::new(scoped.as_deref(), &app, is_desktop()).sets_color(token.name(), token.default_fn())
+    }
+
     /// The appearance the scope forces, if any.
     pub fn forced_appearance(&self) -> Option<ThemeAppearance> {
         self.scoped().and_then(|s| s.appearance)
@@ -166,6 +174,25 @@ impl<'a> Cx<'a> {
 
     fn leave(&self) {
         self.depth.set(self.depth.get() - 1);
+    }
+
+    /// [`Self::sets_number`], of a color.
+    pub(crate) fn sets_color(
+        &self,
+        name: &'static str,
+        default: Option<DefaultFn<ColorExpr>>,
+    ) -> bool {
+        if self
+            .scoped
+            .is_some_and(|s| s.color(name).or_else(|| s.fallback_color(name)).is_some())
+        {
+            return true;
+        }
+        self.app.color(name).is_some_and(|app| {
+            let derived =
+                default.map(|d| self.unscoped().eval_color(&d(&super::token::Derive(()))));
+            !derived.is_some_and(|d| same(d, app))
+        })
     }
 
     pub(crate) fn color(

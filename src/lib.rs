@@ -307,7 +307,8 @@ pub use crate::{
         tree::{Tree, TreeApi, TreeElement, TreeEntry, TreeEvent, TreeItem, TreeProps, tree},
     },
     foundation::{
-        FieldRef, Icon, IconElement, IconName, IconProps, PointerType, PressEvent, Size, icon,
+        FieldRef, Icon, IconElement, IconLibrary, IconName, IconProps, PointerType, PressEvent,
+        Size, icon,
         labels::{self, set_translator},
         menu::{ListPresentation, MenuItemCheckSide, MenuItemIconSide, MenuPresentation},
     },

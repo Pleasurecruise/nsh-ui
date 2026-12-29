@@ -251,7 +251,7 @@ The menu look (DropdownMenu's "The menu look"), with a select's own parts:
 
 | Part | Layout | Classes |
 |---|---|---|
-| Surface | The popup surface (`foundation::popup::surface`: `popover`, `popover-border`, `popover-radius`, `popover-shadow` 3, `md`); padding `menu-padding` (4) inside the scrolling list, capped horizontally by the field's text inset inside the popup border (Decisions 20); at least as wide as the trigger, as `menu-min-width` (128) and as its widest title (with the check's room on the chosen row) and group heading (Decisions 14, 15) | `rounded-md border bg-popover shadow-md min-w-[8rem]`, viewport `p-1`, at least the trigger's width |
+| Surface | The popup surface in the menu's colors (`menu`, `menu-border`, `popover-radius`, `popover-shadow` 3, `md`); padding `menu-padding` (4) inside the scrolling list, capped horizontally by the field's text inset inside the popup border (Decisions 20); at least as wide as the trigger, as `menu-min-width` (128) and as its widest title (with the check's room on the chosen row) and group heading (Decisions 14, 15) | `rounded-md border bg-popover shadow-md min-w-[8rem]`, viewport `p-1`, at least the trigger's width |
 | Row | At least `menu-item-height-<size>` high, with (`menu-item-height-<size>` − the title's line) / 2 above and below its content (4 at `md`), so a `renderItem` taller than a line makes it taller (Decisions 18); side padding fills the remaining space up to the field's text inset (4 at `xs`, 6 at `sm`, 8 at `md` and `lg` by default). A sheet uses `menu-item-padding-x` (Decisions 20); the title (one line, ellipsis) `flex: 1`; then, on the chosen row only, the `check` (`icon-size-<size>`), `menu-item-end-gap` (8) after the title (a row not chosen gives that room to the title, Decisions 15); and the same padding before the end (32 with the check at `md`, `pr-8`); corners `menu-item-radius`; text `menu-item-font-size-<size>` | `py-1.5 pr-8 pl-2 text-sm rounded-sm`, the check `absolute right-2 size-3.5`, `CheckIcon size-4` |
 | Check | `icon-size-<size>`, the row's text color | — |
 | Group header | Height `menu-item-height-<size>`, the rows' padding at the sides, `menu-label-font-size` (12), `menu-label-foreground` (the menu family's) | `px-2 py-1.5 text-xs text-muted-foreground` |
@@ -353,7 +353,7 @@ them. Its own tokens are what a select adds. The table is generated (`<!-- token
 | `select-trigger-hover` | color | `light_dark(input-background, input × 50%)` |  |
 | `select-icon-foreground` | color | `muted-foreground × 50%` |  |
 | `select-clear-foreground` | color | `muted-foreground` |  |
-| `select-empty-foreground` | color | `muted-foreground` |  |
+| `select-empty-foreground` | color | `menu-muted-foreground` |  |
 | `select-list-max-height` | length | `spacing × 87` | 348 |
 | `select-cover` | number | `0` | 0 |
 | `select-trigger-icon` | number | `0` | 0 |

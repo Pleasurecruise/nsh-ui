@@ -5,7 +5,11 @@
 use nsh_core::prelude::*;
 
 use crate::{
-    foundation::{icon::provide_text_color, shadow, typography::line_height, typography::semibold},
+    foundation::{
+        icon::provide_text_color,
+        shadow,
+        typography::{heading, line_height, semibold},
+    },
     theme::{
         seeds::SPACING,
         semantic::{BORDER, BORDER_WIDTH, CARD, CARD_FOREGROUND, MUTED_FOREGROUND, RADIUS_XL},
@@ -119,7 +123,7 @@ pub struct CardTitleProps {
 pub fn CardTitle(props: CardTitleProps, _cx: Scope<NoEvent>) -> impl IntoElement {
     let t = theme();
     let font_size = move || t.length(CARD_TITLE_FONT_SIZE);
-    text("")
+    heading(text(""))
         .role(AccessibilityRole::Header)
         .text_size(font_size)
         // `leading-none`: the line exactly as tall as the text.

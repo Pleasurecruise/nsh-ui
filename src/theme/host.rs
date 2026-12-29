@@ -33,6 +33,7 @@ use crate::{
     },
     foundation::{
         field::INPUT_CLEAR_BUTTON_VISIBLE,
+        icon::IconLibrary,
         menu::{
             ListPresentation, MENU_GROUP_SEPARATOR_VISIBLE, MENU_ITEM_ICON_VISIBLE,
             MENU_SHORTCUT_VISIBLE, MenuItemCheckSide, MenuItemIconSide, MenuPresentation,
@@ -439,6 +440,9 @@ host_conventions! {
             on "A bottom sheet's bottom padding and the bottom safe area overlap: the larger is the room under its buttons";
     }
     choices {
+        /// `icon-library`: the set the library's icons are drawn from.
+        icon_library: IconLibrary,
+            read by ["Icon"];
         /// `dialog-header-align`: how a dialog's title and description
         /// align.
         dialog_header_align: DialogHeaderAlign,

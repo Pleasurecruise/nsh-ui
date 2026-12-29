@@ -8,9 +8,10 @@ use std::{
 
 use nsh_ui::{
     AccordionTriggerIconSide, DatePickerIconSide, DialogFooterLayout, DialogFooterOrder,
-    DialogHeaderAlign, HostConvention, HostConventions, ListPresentation, MenuItemCheckSide,
-    MenuItemIconSide, MenuPresentation, NumberInputControls, RadioGroupItemIndicator, SelectCover,
-    SelectTriggerIcon, TabsListOverflow, ToastCloseButton, ToastPlacement,
+    DialogHeaderAlign, HostConvention, HostConventions, IconLibrary, ListPresentation,
+    MenuItemCheckSide, MenuItemIconSide, MenuPresentation, NumberInputControls,
+    RadioGroupItemIndicator, SelectCover, SelectTriggerIcon, TabsListOverflow, ToastCloseButton,
+    ToastPlacement,
     theme::{
         HostConventionDecl, HostKind, default_theme_json, registry, switch_from_token_value,
         switch_to_token_value,
@@ -267,6 +268,7 @@ fn round_trip<T: HostConvention + PartialEq + std::fmt::Debug>() {
 
 #[test]
 fn every_choice_goes_to_its_number_and_back() {
+    round_trip::<IconLibrary>();
     round_trip::<DialogHeaderAlign>();
     round_trip::<DialogFooterLayout>();
     round_trip::<DialogFooterOrder>();

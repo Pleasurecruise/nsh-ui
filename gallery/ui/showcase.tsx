@@ -17,6 +17,8 @@ import {
   CardTitle,
   Checkbox,
   Combobox,
+  Command,
+  type CommandItem,
   DatePicker,
   type DatePickerValue,
   Field,
@@ -50,7 +52,9 @@ import {
   ToggleGroupItem,
   Tooltip,
 } from "nsh-ui";
-import { numberOf } from "../theme";
+import { FileText, Lock, Settings, Star, User } from "nsh-icon-lucide";
+import { cssColor, numberOf } from "../theme";
+import { Glyph } from "./icons";
 
 const notifications = [
   { id: "mentions", title: "Mentions", description: "When someone mentions you in a comment." },
@@ -77,6 +81,15 @@ const shortcuts = [
   { action: "Command palette", keys: "mod+shift+p" },
   { action: "Save", keys: "mod+s" },
 ];
+
+const actions: CommandItem[] = [
+  { id: "open", label: "Open", group: "Invoice", shortcut: "mod+o" },
+  { id: "assign", label: "Assign to…", group: "Invoice" },
+  { id: "star", label: "Add a star", group: "Invoice", shortcut: "mod+d" },
+  { id: "lock", label: "Lock", group: "Admin" },
+  { id: "settings", label: "Settings", group: "Admin", shortcut: "mod+," },
+];
+const actionIcons: Record<string, string> = { open: FileText, assign: User, star: Star, lock: Lock, settings: Settings };
 
 const revenue = [42, 58, 49, 66, 72, 61, 80, 74, 91, 86, 98, 104];
 
@@ -400,6 +413,37 @@ export function ShortcutsCard(props: { class?: string } = {}) {
   );
 }
 
+/** A menu as it lies over a page: on the theme's colors, so that one that lets them through shows it. */
+export function MenuCard(props: { class?: string } = {}) {
+  return (
+    <Card class={props.class}>
+      <CardHeader>
+        <CardTitle>
+          <Text>Actions</Text>
+        </CardTitle>
+        <CardDescription>
+          <Text>What a right click on an invoice offers.</Text>
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <View class="overflow-hidden rounded-lg p-5" style={{ backgroundImage: `linear-gradient(135deg, ${cssColor("chart-1")}, ${cssColor("chart-3")} 55%, ${cssColor("primary")})` }}>
+          <Command
+            items={actions}
+            searchable={false}
+            accessibilityLabel="Invoice actions"
+            renderItem={(entry) => (
+              <View class="flex-1 flex-row items-center gap-2">
+                <Glyph icon={actionIcons[entry.id]} size={15} />
+                <Text>{entry.label}</Text>
+              </View>
+            )}
+          />
+        </View>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function FeedbackCard(props: { class?: string } = {}) {
   const sent = signal(false);
   const text = signal("");
@@ -703,17 +747,18 @@ export function Showcase(props: { columns: number }) {
     3: [
       [SignInCard, MeetingCard, ShortcutsCard, ExportCard],
       [RevenueCard, PlanCard, InvoicesCard, ActivityCard],
-      [NotificationsCard, DisplayCard, InviteCard, FeedbackCard],
+      [MenuCard, NotificationsCard, DisplayCard, InviteCard, FeedbackCard],
     ],
     2: [
       [SignInCard, MeetingCard, PlanCard, ActivityCard, ExportCard],
-      [RevenueCard, NotificationsCard, DisplayCard, InvoicesCard, InviteCard, ShortcutsCard, FeedbackCard],
+      [RevenueCard, MenuCard, NotificationsCard, DisplayCard, InvoicesCard, InviteCard, ShortcutsCard, FeedbackCard],
     ],
     1: [
       [
         SignInCard,
         RevenueCard,
         NotificationsCard,
+        MenuCard,
         MeetingCard,
         PlanCard,
         DisplayCard,

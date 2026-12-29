@@ -259,7 +259,7 @@ The popup's titles and headings align with the field's text before any chips. Th
 field's inset after accounting for the two border widths (Select's Decisions 20). The sheet keeps
 `menu-sheet-padding` around the rows and `menu-item-padding-x` inside them.
 
-Select's list, the same parts and values (Select's "The list"): the popup surface (`popover`, `popover-border`,
+Select's list, the same parts and values (Select's "The list"): the popup surface in the menu's colors (`menu`, `menu-border`,
 `popover-radius`, shadow tier 3), rows `menu-item-height-<size>` with the title and the check at the end
 (each chosen value checked; at the start while `menu-item-check-side` is 1, dropdown-menu.md Decisions 19), group
 headings in `menu-label-font-size` / `menu-label-foreground`, as wide
@@ -356,7 +356,7 @@ declarations (`NSH_UI_WRITE=1 cargo test --test tokens`); a test keeps it curren
 |---|---|---|---|
 | `combobox-icon-foreground` | color | `muted-foreground` |  |
 | `combobox-list-max-height` | length | `spacing × 87` | 348 |
-| `combobox-empty-foreground` | color | `muted-foreground` |  |
+| `combobox-empty-foreground` | color | `menu-muted-foreground` |  |
 | `combobox-chip` | color | `muted` |  |
 | `combobox-chip-foreground` | color | `foreground` |  |
 <!-- /tokens -->

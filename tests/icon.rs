@@ -1,6 +1,7 @@
 //! `Icon` in a headless engine, in the dark appearance: its color outside
 //! the library's parts, inside a button and a badge, and from a class;
-//! and how wide its lines are, a spinner's with them.
+//! how wide its lines are, a spinner's with them; and the set it is drawn
+//! from.
 
 mod common;
 
@@ -135,4 +136,64 @@ fn icons_and_the_spinner_draw_lines_as_wide_as_the_theme_says() {
         let spinner = width(&format!("id:spinner-{scope}"));
         assert!((spinner - points).abs() < 1e-4, "{scope}: {spinner}");
     }
+}
+
+/// An icon of each set, a line one and a shape one with thin lines, and one
+/// of a set there is not.
+#[component]
+fn Libraries() -> impl IntoElement {
+    let scope = |id: &'static str, library: &'static str, width: &'static str| {
+        theme_scope()
+            .tokens(
+                ScopeTokens::new()
+                    .set("icon-library", library)
+                    .set("icon-stroke-width", width),
+            )
+            .child(icon().test_id(id).name(IconName::Search))
+    };
+    view()
+        .items_start()
+        .child(icon().test_id("none").name(IconName::Search))
+        .child(scope("lucide", "0", "2"))
+        .child(scope("tabler", "1", "2"))
+        .child(scope("tabler-thin", "1", "1.5"))
+        .child(scope("phosphor", "2", "2"))
+        .child(scope("phosphor-thin", "2", "1.5"))
+        .child(scope("remix", "3", "2"))
+        .child(scope("unknown", "9", "2"))
+}
+
+#[test]
+fn the_theme_chooses_the_set_icons_are_drawn_from() {
+    let config = EngineConfig {
+        viewport: Viewport::new(px(800.0), px(600.0)),
+        clock: nsh_engine::Clock::manual(std::time::SystemTime::now()),
+        ..EngineConfig::new(nsh_testing::windowed_root::<Libraries>())
+    };
+    let mut app = Headless::start(config).unwrap();
+    let drawings = Arc::new(Mutex::new(HashMap::new()));
+    let seen = drawings.clone();
+    app.observe(move |_, batch| {
+        for item in &batch.items {
+            if let MountItem::Canvas { id, drawing } = item {
+                seen.lock()
+                    .unwrap()
+                    .insert(*id, format!("{:?}", drawing.ops));
+            }
+        }
+    });
+    app.first_render().unwrap();
+    let drawn =
+        |id: &str| drawings.lock().unwrap()[&app.screen().id(&format!("id:{id}")).unwrap()].clone();
+    assert_eq!(drawn("none"), drawn("lucide"));
+    assert_eq!(drawn("unknown"), drawn("lucide"));
+    let sets = ["lucide", "tabler", "phosphor", "remix"].map(drawn);
+    for (i, a) in sets.iter().enumerate() {
+        for b in &sets[i + 1..] {
+            assert_ne!(a, b);
+        }
+    }
+    // The line sets take the theme's width; a shape has the one it is.
+    assert_ne!(drawn("tabler"), drawn("tabler-thin"));
+    assert_eq!(drawn("phosphor"), drawn("phosphor-thin"));
 }
