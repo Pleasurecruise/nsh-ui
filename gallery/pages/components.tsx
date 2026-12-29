@@ -139,7 +139,7 @@ import { componentPages } from "../catalog";
 import { framed } from "../preview";
 import { navigate } from "../router";
 import { cssColor, numberOf } from "../theme";
-import { Glyph } from "../ui/icons";
+import { Glyph, SiteGlyph } from "../ui/icons";
 import { about, kinds, pageKind } from "../ui/kinds";
 import { Page } from "../ui/layout";
 import { columnWidth, contentWidth } from "../ui/screen";
@@ -1113,7 +1113,7 @@ function OpenButton(props: { id: string; label: string; shown: boolean; link: bo
         {...linkProps}
       >
         <Text style={{ color: s().ink, fontSize: 12.5, lineHeight: 16, fontWeight: "560" }}>Open</Text>
-        <Glyph icon={ArrowUpRight} size={13} class={ink(s().ink)} />
+        <SiteGlyph icon={ArrowUpRight} size={13} class={ink(s().ink)} />
       </View>
     </View>
   );

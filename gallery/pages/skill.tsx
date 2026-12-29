@@ -10,7 +10,7 @@ import { ArrowRight, ArrowUpRight } from "nsh-icon-lucide";
 import { componentPages } from "../catalog";
 import { navigate } from "../router";
 import { Code } from "../ui/code";
-import { Glyph } from "../ui/icons";
+import { SiteGlyph } from "../ui/icons";
 import { Page, Section } from "../ui/layout";
 import { columnWidth, contentWidth, narrow, tiny } from "../ui/screen";
 import { RELEASE, REPOSITORY, site } from "../ui/site";
@@ -363,7 +363,7 @@ function Link(props: { title: string; line: string; external?: boolean; onPress:
     >
       <View class="flex-row items-center gap-1.5">
         <Text style={{ color: s().ink, fontSize: 14.5, fontWeight: "550", letterSpacing: -0.1 }}>{props.title}</Text>
-        <Glyph icon={props.external ? ArrowUpRight : ArrowRight} size={14} class={ink(s().muted)} />
+        <SiteGlyph icon={props.external ? ArrowUpRight : ArrowRight} size={14} class={ink(s().muted)} />
       </View>
       <Text style={{ color: s().muted, fontSize: 13, lineHeight: 19 }}>{props.line}</Text>
     </View>

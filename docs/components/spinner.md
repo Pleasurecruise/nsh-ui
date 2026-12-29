@@ -56,7 +56,7 @@ In classes: `size-4`, color `currentColor` (the surrounding text); no class draw
 
 | | Value |
 |---|---|
-| Shape | An arc as `loader-circle` draws it: radius 9 and stroke 2 in a 24 box, round caps, scaled to the box it is laid out in (a `size-8` spinner draws in the middle of its 32 box) |
+| Shape | An arc as `loader-circle` draws it: radius 9 and stroke `icon-stroke-width` (2) in a 24 box, round caps, scaled to the box it is laid out in (a `size-8` spinner draws in the middle of its 32 box) |
 | Color | Inside a library part that colors its text (a `Button`, a `Card`, a menu row, a `Badge`…), that text color (`currentColor`): the button's text color in a button. Elsewhere `foreground`, so it shows in both appearances. Another color: `class="text-…"`, which goes over both |
 | Animation | Endless. The arc stretches from 20° to 280° as its head runs ahead, then shrinks back as its tail catches up, each half on `cubic-bezier(0.4, 0, 0.2, 1)`, 1333 ms a cycle; both ends finish a full turn on, so cycles join without a jump. Beneath, the whole turns at a constant speed, once every 1568 ms, so while one end eases to a stop the arc still moves |
 

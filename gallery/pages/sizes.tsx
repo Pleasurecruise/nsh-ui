@@ -21,6 +21,7 @@ const sizes: Size[] = ["xs", "sm", "md", "lg"];
 const spacing = [1, 2, 3, 4, 6, 8, 12, 16, 24];
 
 const lines = [
+  { name: "icon-stroke-width", note: "Icons' lines, of a 24 box" },
   { name: "border-width", note: "Every edge" },
   { name: "ring-width", note: "The focus ring, drawn outside" },
   { name: "ring-opacity", note: "The ring's strength" },

@@ -5,11 +5,11 @@
 
 import { Clipboard, signal, Text, View, type JSX } from "nsh";
 import { Select as BaseSelect } from "nsh/base";
-import { Check, ChevronsUpDown, Link, Lock, LockOpen, Shuffle } from "nsh-icon-lucide";
+import { Check, ChevronsUpDown, Link, Lock, LockOpen, Search, Shuffle } from "nsh-icon-lucide";
 import { type Axis, axes, axisNames, shuffle, styles, swatch } from "../create";
 import { choices, cssColor, lookCode, numberOf, raw, scheme, setChoice, setChoices } from "../theme";
 import { lookUrl } from "../router";
-import { Glyph } from "./icons";
+import { Glyph, SiteGlyph } from "./icons";
 import { SYSTEM, site } from "./site";
 import { focusRing, ink, SiteButton } from "./site-ui";
 
@@ -58,6 +58,7 @@ function drawing(axis: Axis): JSX.Element {
   if (axis === "depth") {
     return box({ borderRadius: 4, borderWidth: 1, backgroundColor: site().card, boxShadow: numberOf("card-shadow") > 0 ? `0 2px 4px ${line()}` : undefined });
   }
+  if (axis === "icon") return <Glyph icon={Search} class={ink(line())} />;
   return box({ borderRadius: 4, backgroundColor: cssColor("menu-item-focus") });
 }
 
@@ -91,7 +92,7 @@ function Row(props: { axis: Axis }) {
                 ) : null}
               </View>
               <If when={entry.value === value()}>
-                <Glyph icon={Check} size={14} class={ink(site().ink)} />
+                <SiteGlyph icon={Check} size={14} class={ink(site().ink)} />
               </If>
             </View>
           )}
@@ -106,7 +107,7 @@ function Row(props: { axis: Axis }) {
                 <Text class="truncate" style={{ fontFamily: SYSTEM, color: site().ink, fontSize: 13.5, lineHeight: 18, fontWeight: "550" }}>{title()}</Text>
               </View>
               {(() => drawing(axis))()}
-              <Glyph icon={ChevronsUpDown} size={13} class={ink(site().faint)} />
+              <SiteGlyph icon={ChevronsUpDown} size={13} class={ink(site().faint)} />
             </View>
           }
         />
@@ -120,7 +121,7 @@ function Row(props: { axis: Axis }) {
         accessibilityState={{ selected: isLocked() }}
         onPress={() => toggleLock(axis)}
       >
-        <Glyph icon={isLocked() ? Lock : LockOpen} size={13} class={ink(isLocked() ? site().ink : site().faint)} />
+        <SiteGlyph icon={isLocked() ? Lock : LockOpen} size={13} class={ink(isLocked() ? site().ink : site().faint)} />
       </View>
     </View>
   );
@@ -128,7 +129,7 @@ function Row(props: { axis: Axis }) {
 
 /** The rows, in groups: the shape, the colors, the type, the details. */
 export function LookPanel() {
-  const groups: Axis[][] = [["style"], ["base", "accent", "chart"], ["font", "radius"], ["button", "field", "depth", "menu"]];
+  const groups: Axis[][] = [["style"], ["base", "accent", "chart"], ["font", "radius"], ["button", "field", "depth", "menu", "icon"]];
   return (
     <View class="gap-4">
       {groups.map((group) => (

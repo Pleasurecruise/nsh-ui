@@ -1,12 +1,25 @@
 //! `Icon` in a headless engine, in the dark appearance: its color outside
-//! the library's parts, inside a button and a badge, and from a class.
+//! the library's parts, inside a button and a badge, and from a class;
+//! and how wide its lines are, a spinner's with them.
 
 mod common;
 
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+};
+
 use common::{dark, start_dark, stroke};
-use nsh_core::{Color, prelude::*};
+use nsh_core::{
+    Color, MountItem, Size as Viewport,
+    canvas::{CanvasOp, Num},
+    prelude::*,
+};
+use nsh_engine::EngineConfig;
+use nsh_testing::Headless;
 use nsh_ui::{
-    IconName, badge, button, components::badge::BADGE_DEFAULT_FOREGROUND, icon, theme::semantic,
+    IconName, ScopeTokens, badge, button, components::badge::BADGE_DEFAULT_FOREGROUND, icon,
+    spinner, theme::semantic, theme_scope,
 };
 
 /// An icon in a plain view, one in a button, one in a badge, and one given
@@ -65,4 +78,61 @@ fn a_class_color_goes_over_foreground() {
         stroke(&app, &strokes, "id:classed"),
         Color::parse("oklch(63.7% 0.237 25.331)").unwrap()
     );
+}
+
+/// An icon and a spinner with the default lines, and in scopes that set
+/// them.
+#[component]
+fn Weights() -> impl IntoElement {
+    let scope = |icon_id: &'static str, spinner_id: &'static str, width: &'static str| {
+        theme_scope()
+            .tokens(ScopeTokens::new().set("icon-stroke-width", width))
+            .child(icon().test_id(icon_id).name(IconName::Check))
+            .child(spinner().test_id(spinner_id))
+    };
+    view()
+        .items_start()
+        .child(icon().test_id("icon-default").name(IconName::Check))
+        .child(spinner().test_id("spinner-default"))
+        .child(scope("icon-thin", "spinner-thin", "1.5"))
+        .child(scope("icon-zero", "spinner-zero", "0"))
+        .child(scope("icon-negative", "spinner-negative", "-1"))
+}
+
+#[test]
+fn icons_and_the_spinner_draw_lines_as_wide_as_the_theme_says() {
+    let config = EngineConfig {
+        viewport: Viewport::new(px(800.0), px(600.0)),
+        clock: nsh_engine::Clock::manual(std::time::SystemTime::now()),
+        ..EngineConfig::new(nsh_testing::windowed_root::<Weights>())
+    };
+    let mut app = Headless::start(config).unwrap();
+    let widths = Arc::new(Mutex::new(HashMap::new()));
+    let seen = widths.clone();
+    app.observe(move |_, batch| {
+        for item in &batch.items {
+            if let MountItem::Canvas { id, drawing } = item {
+                let width = drawing.ops.iter().find_map(|op| match op {
+                    CanvasOp::LineWidth(Num::Const(w)) => Some(*w),
+                    _ => None,
+                });
+                seen.lock().unwrap().insert(*id, width);
+            }
+        }
+    });
+    app.first_render().unwrap();
+    let width = |id: &str| widths.lock().unwrap()[&app.screen().id(id).unwrap()].unwrap();
+    for (scope, units) in [
+        ("default", 2.0),
+        ("thin", 1.5),
+        // No line, or one SVG does not take: lucide's own.
+        ("zero", 2.0),
+        ("negative", 2.0),
+    ] {
+        // Both 16 points for the 24 units.
+        let points = units * 16.0 / 24.0;
+        assert_eq!(width(&format!("id:icon-{scope}")), units, "{scope}");
+        let spinner = width(&format!("id:spinner-{scope}"));
+        assert!((spinner - points).abs() < 1e-4, "{scope}: {spinner}");
+    }
 }

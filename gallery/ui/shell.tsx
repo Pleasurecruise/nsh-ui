@@ -30,7 +30,7 @@ import { kinds, pageKind } from "./kinds";
 import { PhonePane, StatusBar } from "./phone";
 import { BAR, NavigationBar, phoneGround } from "./phone-app";
 import { compact, keyboardUsed, narrow, PAGE_WIDTH, pagePadding, pageScroll, pageTop, SIDEBAR_WIDTH, tiny, topInset } from "./screen";
-import { GitHub, Glyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
+import { GitHub, SiteGlyph, Menu, Monitor, Moon, Search, Sun } from "./icons";
 import { densityLabel, DensitySwitch, PresetSwatch, presetLabel, PresetTiles } from "./theme-picker";
 import { DISPLAY, NSH_SITE, REPOSITORY, site, SYSTEM } from "./site";
 import { focusRing, ink, Segmented } from "./site-ui";
@@ -64,7 +64,7 @@ function Project(props: { name: string; line: string; label?: string; current?: 
         <Text style={{ fontFamily: SYSTEM, color: site().muted, fontSize: 12 }}>{props.line}</Text>
       </View>
       <If when={props.external}>
-        <Glyph icon={ArrowUpRight} size={14} class={ink(site().faint)} />
+        <SiteGlyph icon={ArrowUpRight} size={14} class={ink(site().faint)} />
       </If>
     </View>
   );
@@ -112,7 +112,7 @@ function BrandMenu() {
             accessibilityLabel={`${PRODUCT}, other projects`}
           >
             <Text style={{ fontFamily: DISPLAY, color: site().ink, fontSize: 15, fontWeight: "500" }}>UI</Text>
-            <Glyph icon={ChevronsUpDown} size={14} class={ink(site().muted)} />
+            <SiteGlyph icon={ChevronsUpDown} size={14} class={ink(site().muted)} />
           </View>
         }
       >
@@ -200,7 +200,7 @@ function ThemeMenu(props: { iconOnly?: boolean }) {
           <PresetSwatch id={colorPreset()} size={14} />
           <If when={!props.iconOnly}>
             <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 13.5, fontWeight: "500" }}>Theme</Text>
-            <Glyph icon={ChevronDown} size={14} class={ink(s().faint)} />
+            <SiteGlyph icon={ChevronDown} size={14} class={ink(s().faint)} />
           </If>
         </View>
       }
@@ -245,7 +245,7 @@ function AppearanceMenu() {
       contentClass="w-36"
       trigger={
         <Button variant="ghost" size="md" class="px-0 w-8" accessibilityLabel={`Appearance: ${current().label}`}>
-          <Glyph icon={current().icon} class={ink(site().muted)} />
+          <SiteGlyph icon={current().icon} class={ink(site().muted)} />
         </Button>
       }
     >
@@ -274,7 +274,7 @@ function GitHubButton() {
         </Tooltip>
       }
     >
-      <Glyph icon={GitHub} class={ink(site().ink)} />
+      <SiteGlyph icon={GitHub} class={ink(site().ink)} />
     </Button>
   );
 }
@@ -292,7 +292,7 @@ function Header(props: { onMenu: () => void }) {
       <View class="flex-row items-center gap-1">
         <If when={compact()}>
           <Button variant="ghost" size="md" class="px-0 w-8" accessibilityLabel="Pages" onPress={props.onMenu}>
-            <Glyph icon={Menu} />
+            <SiteGlyph icon={Menu} />
           </Button>
         </If>
         <BrandMenu />
@@ -409,7 +409,7 @@ function Sidebar(props: { onSelect?: () => void; class?: string; sheet?: boolean
               }}
             />
             <View class="absolute left-2.5 top-0 bottom-0 justify-center pointer-events-none">
-              <Glyph icon={Search} size={14} class="text-muted-foreground" />
+              <SiteGlyph icon={Search} size={14} class="text-muted-foreground" />
             </View>
             <If when={query() === ""}>
               <View
@@ -449,7 +449,7 @@ function Sidebar(props: { onSelect?: () => void; class?: string; sheet?: boolean
             accessibilityLabel="GitHub"
             onPress={() => openUrl(REPOSITORY)}
           >
-            <Glyph icon={GitHub} size={14} class={ink(s().muted)} />
+            <SiteGlyph icon={GitHub} size={14} class={ink(s().muted)} />
             <Text style={{ fontFamily: SYSTEM, color: s().muted, fontSize: 13.5 }}>GitHub</Text>
           </View>
         </If>
@@ -473,11 +473,11 @@ function PagerLink(props: { page: PageEntry; next?: boolean }) {
       <Text style={{ fontFamily: SYSTEM, color: s().faint, fontSize: 12, fontWeight: "500" }}>{props.next ? "Next" : "Previous"}</Text>
       <View class="flex-row items-center gap-1.5">
         <If when={!props.next}>
-          <Glyph icon={ArrowLeft} size={14} class={ink(s().muted)} />
+          <SiteGlyph icon={ArrowLeft} size={14} class={ink(s().muted)} />
         </If>
         <Text style={{ fontFamily: SYSTEM, color: s().ink, fontSize: 14.5, fontWeight: "550", letterSpacing: -0.1 }}>{props.page.label}</Text>
         <If when={props.next}>
-          <Glyph icon={ArrowRight} size={14} class={ink(s().muted)} />
+          <SiteGlyph icon={ArrowRight} size={14} class={ink(s().muted)} />
         </If>
       </View>
     </View>
@@ -513,11 +513,11 @@ function PagerLine(props: { id: string }) {
         <Text style={{ color: site().faint, fontSize: 12 }}>{next ? "Next" : "Previous"}</Text>
         <View class="flex-row items-center gap-1.5">
           <If when={!next}>
-            <Glyph icon={ArrowLeft} size={13} class={ink(site().muted)} />
+            <SiteGlyph icon={ArrowLeft} size={13} class={ink(site().muted)} />
           </If>
           <Text style={{ color: site().ink, fontSize: 13.5, fontWeight: "550" }}>{page.label}</Text>
           <If when={next}>
-            <Glyph icon={ArrowRight} size={13} class={ink(site().muted)} />
+            <SiteGlyph icon={ArrowRight} size={13} class={ink(site().muted)} />
           </If>
         </View>
       </View>
