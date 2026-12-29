@@ -47,3 +47,6 @@ To preview it as Pages serves it:
 ```sh
 node gallery/tools/serve.mjs website/site --port 8080 --pages
 ```
+
+The tab's title and a tag at the page's corner name the branch, to tell the previews of several tasks apart;
+`--label "<task>"` names the task instead, `--label ""` nothing.
