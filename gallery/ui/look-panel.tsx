@@ -5,7 +5,7 @@
 
 import { Clipboard, reduceMotion, signal, Text, View, type JSX } from "nsh";
 import { Select as BaseSelect } from "nsh/base";
-import { Bookmark, Check, ChevronsUpDown, Heart, Link, Lock, LockOpen, Settings, Shuffle } from "nsh-icon-lucide";
+import { Calendar, Check, ChevronsUpDown, Heart, Link, Lock, LockOpen, Package, Search, Settings, Shuffle, User, Volume2 } from "nsh-icon-lucide";
 import { type Axis, axes, axisNames, familyOf, shownOption, shuffle, styles, swatch } from "../create";
 import { choices, cssColor, lookCode, numberOf, raw, scheme, setChoice, setChoices, turn } from "../theme";
 import { TURN } from "../morph";
@@ -17,6 +17,15 @@ import { focusRing, ink, SiteButton } from "./site-ui";
 const locked = signal<Axis[]>([]);
 const toggleLock = (axis: Axis) =>
   locked.set(locked().includes(axis) ? locked().filter((a) => a !== axis) : [...locked(), axis]);
+
+/** What tells the icon sets apart, in words and in the icons they draw least alike. */
+const iconLines: Record<string, string> = {
+  lucide: "Round 2 px lines, the default",
+  tabler: "Round 2 px lines, plainer shapes",
+  phosphor: "Thin, light lines",
+  remix: "Firm lines, square corners",
+};
+const iconSamples = [Search, User, Calendar, Heart, Package, Volume2, Settings];
 
 /** The colors drawn here turn with the theme (`turn`). */
 const turning = () => ({ transitionProperty: "background-color", transitionDuration: reduceMotion() ? 0 : TURN, transitionTimingFunction: "ease-out" as const });
@@ -55,7 +64,16 @@ function drawing(axis: Axis): JSX.Element {
     const family = (axis === "heading" && raw("font-heading")) || raw("font-sans") || SYSTEM;
     return <Text style={{ fontFamily: family, color: line(), fontSize: 14, fontWeight: axis === "heading" ? "650" : "400" }}>Aa</Text>;
   }
-  if (axis === "icon") return <Glyph icon={Settings} class={ink(line())} />;
+  // Three of them: one alone looks like a button that does what it shows.
+  if (axis === "icon") {
+    return (
+      <View class="flex-row items-center gap-1.5">
+        {iconSamples.slice(1, 4).map((icon) => (
+          <Glyph icon={icon} size={15} class={ink(line())} />
+        ))}
+      </View>
+    );
+  }
   // A menu with a row lit: its own surface, on the page's.
   if (axis === "menu" || axis === "menuAccent") {
     return (
@@ -79,6 +97,7 @@ function Row(props: { axis: Axis }) {
     const family = axis === "font" || axis === "heading" ? familyOf(id) : null;
     return id === "figtree" && family ? DISPLAY : (family ?? SYSTEM);
   };
+  const lineOf = (id: string) => (axis === "style" ? styles.find((s) => s.id === id)?.line : axis === "icon" ? iconLines[id] : undefined);
   const isLocked = () => locked().includes(axis);
   const title = () => shownOption(axis, choices()).label;
   return (
@@ -93,25 +112,27 @@ function Row(props: { axis: Axis }) {
           offset={4}
           popupClass="p-1"
           popupStyle={{ backgroundColor: site().card, borderWidth: 1, borderColor: site().border, borderRadius: 12, boxShadow: "0 12px 32px -8px #00000040", minWidth: 280 }}
-          itemClass="min-h-8 flex-row items-center px-2.5 py-1.5"
+          itemClass={`min-h-8 flex-row items-center px-2.5 ${axis === "icon" ? "py-2.5" : "py-1.5"}`}
           itemStyle={{ borderRadius: 8 }}
           renderItem={(entry) => (
-            <View class="flex-1 flex-row items-center gap-2.5">
-              {swatch(axis, entry.value, scheme()) ? <Dot color={swatch(axis, entry.value, scheme())} /> : null}
-              <View class="flex-1 gap-0.5">
-                <Text style={{ fontFamily: named(entry.value), color: site().ink, fontSize: 13.5 }}>{entry.title}</Text>
-                {axis === "style" ? (
-                  <Text style={{ fontFamily: SYSTEM, color: site().muted, fontSize: 12 }}>{styles.find((s) => s.id === entry.value)?.line ?? ""}</Text>
-                ) : null}
+            <View class="flex-1 gap-2">
+              <View class="flex-row items-center gap-2.5">
+                {swatch(axis, entry.value, scheme()) ? <Dot color={swatch(axis, entry.value, scheme())} /> : null}
+                <View class="flex-1 gap-0.5">
+                  <Text style={{ fontFamily: named(entry.value), color: site().ink, fontSize: 13.5 }}>{entry.title}</Text>
+                  {lineOf(entry.value) ? <Text style={{ fontFamily: SYSTEM, color: site().muted, fontSize: 12 }}>{lineOf(entry.value)}</Text> : null}
+                </View>
+                <If when={entry.value === value()}>
+                  <SiteGlyph icon={Check} size={14} class={ink(site().ink)} />
+                </If>
               </View>
-              {axis === "icon"
-                ? [Settings, Heart, Bookmark].map((icon) => (
-                    <SampleGlyph icon={icon} library={options.findIndex((o) => o.id === entry.value)} class={ink(site().ink)} />
-                  ))
-                : null}
-              <If when={entry.value === value()}>
-                <SiteGlyph icon={Check} size={14} class={ink(site().ink)} />
-              </If>
+              {axis === "icon" ? (
+                <View class="flex-row items-center justify-between">
+                  {iconSamples.map((icon) => (
+                    <SampleGlyph icon={icon} size={20} library={options.findIndex((o) => o.id === entry.value)} class={ink(site().ink)} />
+                  ))}
+                </View>
+              ) : null}
             </View>
           )}
           trigger={
