@@ -14,7 +14,7 @@ use nsh_core::prelude::*;
 use nsh_testing::Headless;
 use nsh_ui::{
     ScopeTokens, Size, TreeApi, TreeEntry, TreeItem,
-    components::tree::{TREE_ITEM_HOVER, TREE_ITEM_SELECTED},
+    components::tree::{TREE_GUIDE, TREE_ITEM_HOVER, TREE_ITEM_SELECTED},
     foundation::menu::MENU_ITEM_FOCUS,
     theme_scope, tree,
 };
@@ -323,6 +323,28 @@ fn the_selected_row_takes_the_menu_highlight_and_hover_half_of_it() {
     app.hover("role:treeitem[md a]").unwrap();
     settle(&mut app);
     assert_eq!(fill(&app, "role:treeitem[md a]"), light(TREE_ITEM_SELECTED));
+}
+
+#[test]
+fn the_selected_rows_fill_covers_the_guides() {
+    let (mut app, styles) = start_styled::<Files>(true);
+    let guides = || {
+        let styles = styles.lock().unwrap();
+        styles
+            .values()
+            .filter(|s| Some(s.background_color.0) == light(TREE_GUIDE))
+            .count()
+    };
+    // src expanded: a line in lib.rs's row and one in ui's.
+    assert_eq!(guides(), 2);
+    app.press("role:treeitem[lib.rs]").unwrap();
+    settle(&mut app);
+    assert_eq!(guides(), 1);
+    // Back once another row is selected: docs, whose own two rows show now,
+    // each with its line.
+    app.press("role:treeitem[docs]").unwrap();
+    settle(&mut app);
+    assert_eq!(guides(), 4);
 }
 
 /// A tree in a scope that changes the selected fill.
