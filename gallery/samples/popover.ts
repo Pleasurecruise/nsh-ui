@@ -216,7 +216,7 @@ export function PopoverFilter() {
 }`,
 
   anchor: `import { signal, Text, View, type ViewRef } from "nsh";
-import { Button, Checkbox, Icon, Input, InputGroup, InputGroupAddon, Popover } from "nsh-ui";
+import { Checkbox, Icon, Input, InputGroup, InputGroupAddon, InputGroupButton, Popover } from "nsh-ui";
 
 export function PopoverAnchor() {
   const field = signal<ViewRef | null>(null);
@@ -234,7 +234,7 @@ export function PopoverAnchor() {
             anchor={field()}
             align="start"
             class="w-80 gap-3"
-            trigger={<Button size="xs" variant="ghost" iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
+            trigger={<InputGroupButton iconOnly icon="chevron-down" accessibilityLabel="Search options" />}
           >
             <Checkbox checked={comments()} onChange={(e) => comments.set(e.checked)}>
               <Text>Search in comments</Text>
