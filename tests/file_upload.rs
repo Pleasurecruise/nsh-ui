@@ -308,6 +308,21 @@ fn drag(app: &mut Headless, selector: &str, kind: EventKind, payload: EventPaylo
     app.settle();
 }
 
+/// A dropzone in a scope that changes the fields' edge.
+#[component]
+fn ScopedEdge() -> impl IntoElement {
+    theme_scope()
+        .tokens(ScopeTokens::new().set("input-border", "#2563eb"))
+        .child(file_upload().child(file_upload_dropzone().test_id("zone")))
+}
+
+#[test]
+fn its_edge_follows_the_fields() {
+    let (app, styles) = start_styled::<ScopedEdge>(true);
+    let edge = style(&app, &styles, "id:zone").borders.colors[0].0;
+    assert_eq!(Some(edge), common::css("#2563eb"));
+}
+
 #[test]
 fn a_drag_over_lights_it_until_it_leaves_or_drops() {
     let (mut app, styles) = start_styled::<Zones>(true);

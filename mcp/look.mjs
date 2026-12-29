@@ -627,7 +627,7 @@ var nsh_default = {
       "stepper-indicator": "var(--secondary)",
       "filter-chip-applied": "var(--secondary)",
       "combobox-chip": "var(--secondary)",
-      kbd: "#060808",
+      kbd: "color-mix(in oklab, var(--foreground) 12%, transparent)",
       dialog: "var(--popover)",
       sheet: "var(--popover)",
       "calendar-day-foreground": "var(--foreground)"

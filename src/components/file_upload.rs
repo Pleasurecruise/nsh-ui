@@ -23,7 +23,7 @@ use crate::{
     foundation::{
         class::Classes,
         debug,
-        field::INPUT_BACKGROUND,
+        field::{INPUT_BACKGROUND, INPUT_BORDER},
         focus::focus_ring,
         icon::{IconName, icon_view, provide_text_color},
         labels::{self, Label},
@@ -50,8 +50,8 @@ tokens! {
     FILE_UPLOAD: Color = "file-upload" => |t| t.color(INPUT_BACKGROUND),
     /// The fill under the pointer: `accent`, `input` at 50 % in the dark.
     FILE_UPLOAD_HOVER: Color = "file-upload-hover" => |t| t.light_dark(t.color(ACCENT), t.color(INPUT).opacity(0.5)),
-    /// The dashed edge.
-    FILE_UPLOAD_BORDER: Color = "file-upload-border" => |t| t.color(INPUT),
+    /// The dashed edge: a field's (`input-border`).
+    FILE_UPLOAD_BORDER: Color = "file-upload-border" => |t| t.color(INPUT_BORDER),
     /// The fill while files are dragged over it: `primary` at 5 %, 10 %
     /// in the dark.
     FILE_UPLOAD_DRAGGING: Color = "file-upload-dragging" => |t| t.light_dark(t.color(PRIMARY).opacity(0.05), t.color(PRIMARY).opacity(0.1)),
