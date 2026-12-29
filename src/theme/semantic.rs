@@ -139,9 +139,13 @@ tokens! {
     /// Large controls' icons: `text-control` + 2 (16: buttons keep `size-4` at
     /// every size but `xs`).
     ICON_SIZE_LG: Length = "icon-size-lg" => |t| t.length(TEXT_CONTROL) + 2.0,
+    /// The set the library's icons are drawn from: 0 Lucide (the default),
+    /// 1 Tabler Icons, 2 Phosphor, 3 Remix Icon.
+    ICON_LIBRARY: Number = "icon-library" => |t| t.value(0.0),
     /// The width of icons' lines, in units of their 24-unit box, so a line
-    /// keeps its proportion at every size: lucide's 2; 1.5 is light, 2.5
-    /// heavy.
+    /// keeps its proportion at every size: 2; 1.5 is light, 2.5 heavy.
+    /// Lucide's and Tabler's icons take it; the other sets' are shapes, of
+    /// one weight.
     ICON_STROKE_WIDTH: Number = "icon-stroke-width" => |t| t.value(2.0),
 
     /// The smallest text, below Tailwind's scale: badges' counts, tiny

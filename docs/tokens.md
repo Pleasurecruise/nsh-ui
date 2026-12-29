@@ -89,8 +89,11 @@ Tailwind 4's `--line-height` (`text-sm--line-height`).
 - **Icons**: an icon in a control is paired with its type, `icon-size-xs/sm/md/lg` = text-control − 2 / ± 0 / + 2 /
   + 2 (12 / 14 / 16 / 16, by the control's `size`, buttons included). An icon without a size takes its control's; its
   color is its text's. `icon-stroke-width` 2 is how wide icons' lines are, a spinner's arc with them, in units of the
-  24-unit box they are drawn in, so an icon's proportions stay at every size: 1.5 is light, 2.5 heavy. An app's own
-  icons take it where their set has a stroke width: `<Icon icon={Search} strokeWidth={…} />` of `nsh-icon`.
+  24-unit box they are drawn in, so an icon's proportions stay at every size: 1.5 is light, 2.5 heavy.
+  `icon-library` is the set the library's own icons are drawn from: 0 Lucide, 1 Tabler Icons, 2 Phosphor, 3 Remix Icon
+  (`IconLibrary`). Lucide's and Tabler's are lines, and take `icon-stroke-width`; the other two are shapes of one
+  weight. An app's own icons come from the set it imports, which the token does not change: choose the same one of
+  `nsh-icon`'s, and give it the width where it has one (`<Icon icon={Search} strokeWidth={…} />`).
 - **Lines and focus**: `border-width` 1, `ring-width` 3, `ring-opacity` 0.5 (`focus-visible:ring-ring/50
   ring-[3px]`).
 - **Invalid**: `ring-invalid` = `destructive` at 20% (40% in dark): the ring of a focused invalid field.
@@ -193,6 +196,17 @@ it shows (`link-hover-underline`, `accordion-trigger-hover-underline`); a choice
 | `menu-sheet-grabber-visible` | 0 | No grabber on a list's sheet | A grabber at the top of a list's sheet | `DatePicker` |
 | `tabs-list-fill` | 0 | A segmented list is as wide as its tabs | A segmented list is as wide as its parent, its tabs sharing the width equally | `TabsList` |
 | `sheet-safe-area-overlap` | 0 | A bottom sheet's bottom padding comes after the bottom safe area | A bottom sheet's bottom padding and the bottom safe area overlap: the larger is the room under its buttons | `SheetFooter`, `DialogContent`, `AlertDialogContent` |
+
+#### `icon-library`
+
+Rust `IconLibrary`; read by `Icon`.
+
+| Value | Name | Draws | Default |
+|---|---|---|---|
+| 0 | `Lucide` | Lucide: lines with round ends | ✓ |
+| 1 | `Tabler` | Tabler Icons: lines, a little more angular |  |
+| 2 | `Phosphor` | Phosphor, in its regular weight |  |
+| 3 | `Remix` | Remix Icon, in its line style: square ends |  |
 
 #### `dialog-header-align`
 

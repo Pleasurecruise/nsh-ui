@@ -189,6 +189,20 @@
       "read_by": ["SheetFooter", "DialogContent", "AlertDialogContent"]
     },
     {
+      "name": "icon-library",
+      "kind": "choice",
+      "enum": "IconLibrary",
+      "doc": "The set the library's icons are drawn from: 0 Lucide (the default), 1 Tabler Icons, 2 Phosphor, 3 Remix Icon.",
+      "values": [
+        { "value": 0, "name": "Lucide", "doc": "Lucide: lines with round ends" },
+        { "value": 1, "name": "Tabler", "doc": "Tabler Icons: lines, a little more angular" },
+        { "value": 2, "name": "Phosphor", "doc": "Phosphor, in its regular weight" },
+        { "value": 3, "name": "Remix", "doc": "Remix Icon, in its line style: square ends" }
+      ],
+      "default": 0,
+      "read_by": ["Icon"]
+    },
+    {
       "name": "dialog-header-align",
       "kind": "choice",
       "enum": "DialogHeaderAlign",

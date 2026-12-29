@@ -43,6 +43,9 @@ const icons: { name: IconName; for: string }[] = [
   { name: "upload", for: "Files to choose or drop" },
 ];
 
+/** The sets a theme chooses from, as `icon-library` numbers them. */
+const libraries = ["Lucide", "Tabler", "Phosphor", "Remix"];
+
 const sizes: Size[] = ["xs", "sm", "md", "lg"];
 
 const tileWidth = () => {
@@ -55,7 +58,7 @@ export function IconsPage() {
     <Page
       eyebrow="Foundation"
       title="Icons"
-      description="The few icons the library ships, from Lucide, sized by the control they are in and colored as its text (foreground outside the library's parts). An app brings its own set through nsh-icon, as this gallery does."
+      description="The few icons the library ships, from Lucide or another set the theme names, sized by the control they are in and colored as its text (foreground outside the library's parts). An app brings its own set through nsh-icon, as this gallery does."
     >
       <Section title="The set" description="Each icon the library ships and what it is for. Any of them goes in an Icon, or in a Button's icon or iconEnd.">
         <View class="flex-row flex-wrap gap-4">
@@ -88,7 +91,22 @@ export function IconsPage() {
         </View>
       </Section>
 
-      <Section title="Weight" description="icon-stroke-width is how wide the lines are, in units of the 24-unit box an icon is drawn in: 2 as Lucide draws them, 1.5 light, 2.5 heavy. A theme sets it once, and an app hands it to its own icons' strokeWidth.">
+      <Section title="Library" description="icon-library is the set every icon the library draws comes from: 0 Lucide, 1 Tabler Icons, 2 Phosphor, 3 Remix Icon. The names stay Lucide's. An app's own icons come from the set it imports.">
+        <View class="rounded-xl border border-border">
+          {libraries.map((library, i) => (
+            <View class={`min-h-14 flex-row items-center gap-6 px-5 ${i > 0 ? "border-t border-border" : ""}`}>
+              <Text class="w-16 text-xs text-muted-foreground">{library}</Text>
+              <ThemeScope tokens={{ "icon-library": i }} class="flex-1 flex-row flex-wrap items-center gap-x-4 gap-y-3 py-3">
+                {icons.map((ic) => (
+                  <Icon name={ic.name} size="lg" />
+                ))}
+              </ThemeScope>
+            </View>
+          ))}
+        </View>
+      </Section>
+
+      <Section title="Weight" description="icon-stroke-width is how wide the lines are, in units of the 24-unit box an icon is drawn in: 2 as Lucide draws them, 1.5 light, 2.5 heavy. Lucide's and Tabler's icons take it; the other sets' are shapes of one weight. A theme sets it once, and an app hands it to its own icons' strokeWidth.">
         <View class="rounded-xl border border-border">
           {[1.5, 2, 2.5].map((width, i) => (
             <View class={`min-h-14 flex-row items-center gap-6 px-5 ${i > 0 ? "border-t border-border" : ""}`}>

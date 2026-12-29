@@ -339,6 +339,7 @@ export interface HostToken {
 }
 
 export const hostTokens: HostToken[] = [
+  { name: "icon-library", values: ["Lucide", "Tabler", "Phosphor", "Remix"] },
   { name: "menu-item-icon-visible", values: ["Off", "On"] },
   { name: "menu-group-separator-visible", values: ["Off", "On"] },
   { name: "menu-shortcut-visible", values: ["Off", "On"] },

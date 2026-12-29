@@ -1,5 +1,6 @@
-//! Icons: a few of lucide's (ISC license, `icons/LICENSE-lucide.txt`),
-//! drawn with `currentColor`, so they take the color of the text of the
+//! Icons: a few of lucide's (ISC license, `icons/LICENSE-lucide.txt`), and
+//! the same ones of the other sets a theme may choose (`icon-library`; each
+//! set's license is beside its directory), drawn with `currentColor`, so they take the color of the text of the
 //! library's part they are in (`foreground` outside every such part). Their
 //! size follows `Size` (12 / 14 / 16 / 16), from the control they are in
 //! when not given, and the width of their lines the theme's
@@ -9,9 +10,12 @@ use nsh_core::{element::ImageSrc, prelude::*};
 
 use super::size::Size;
 use crate::theme::{
-    Theme, Token, kind,
+    Theme, Token,
+    host::host_choice,
+    kind,
     semantic::{
-        FOREGROUND, ICON_SIZE_LG, ICON_SIZE_MD, ICON_SIZE_SM, ICON_SIZE_XS, ICON_STROKE_WIDTH,
+        FOREGROUND, ICON_LIBRARY, ICON_SIZE_LG, ICON_SIZE_MD, ICON_SIZE_SM, ICON_SIZE_XS,
+        ICON_STROKE_WIDTH,
     },
     theme,
 };
@@ -125,45 +129,97 @@ pub enum IconName {
 
 nsh_core::static_reactive!(IconName: IconName);
 
-impl IconName {
-    /// The SVG.
-    pub fn markup(self) -> &'static str {
-        match self {
-            IconName::LoaderCircle => include_str!("icons/loader-circle.svg"),
-            IconName::Plus => include_str!("icons/plus.svg"),
-            IconName::ArrowRight => include_str!("icons/arrow-right.svg"),
-            IconName::Trash2 => include_str!("icons/trash-2.svg"),
-            IconName::ChevronDown => include_str!("icons/chevron-down.svg"),
-            IconName::Check => include_str!("icons/check.svg"),
-            IconName::Minus => include_str!("icons/minus.svg"),
-            IconName::X => include_str!("icons/x.svg"),
-            IconName::CircleCheck => include_str!("icons/circle-check.svg"),
-            IconName::Info => include_str!("icons/info.svg"),
-            IconName::TriangleAlert => include_str!("icons/triangle-alert.svg"),
-            IconName::OctagonX => include_str!("icons/octagon-x.svg"),
-            IconName::ChevronRight => include_str!("icons/chevron-right.svg"),
-            IconName::ChevronLeft => include_str!("icons/chevron-left.svg"),
-            IconName::ChevronUp => include_str!("icons/chevron-up.svg"),
-            IconName::ChevronsUpDown => include_str!("icons/chevrons-up-down.svg"),
-            IconName::Ellipsis => include_str!("icons/ellipsis.svg"),
-            IconName::Settings => include_str!("icons/settings.svg"),
-            IconName::LogOut => include_str!("icons/log-out.svg"),
-            IconName::LayoutDashboard => include_str!("icons/layout-dashboard.svg"),
-            IconName::Activity => include_str!("icons/activity.svg"),
-            IconName::Calendar => include_str!("icons/calendar.svg"),
-            IconName::Eye => include_str!("icons/eye.svg"),
-            IconName::EyeOff => include_str!("icons/eye-off.svg"),
-            IconName::Search => include_str!("icons/search.svg"),
-            IconName::Copy => include_str!("icons/copy.svg"),
-            IconName::Archive => include_str!("icons/archive.svg"),
-            IconName::Download => include_str!("icons/download.svg"),
-            IconName::Tag => include_str!("icons/tag.svg"),
-            IconName::User => include_str!("icons/user.svg"),
-            IconName::Folder => include_str!("icons/folder.svg"),
-            IconName::File => include_str!("icons/file.svg"),
-            IconName::Upload => include_str!("icons/upload.svg"),
+/// The set the library's icons are drawn from: `icon-library`'s values, in
+/// their numbers' order (public API: never renumbered). A set names its
+/// icons its own way: [`IconName`]s are lucide's, whatever the set, and
+/// each has the same icon in every one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum IconLibrary {
+    /// Lucide: lines with round ends.
+    #[default]
+    Lucide = 0,
+    /// Tabler Icons: lines, a little more angular.
+    Tabler = 1,
+    /// Phosphor, in its regular weight.
+    Phosphor = 2,
+    /// Remix Icon, in its line style: square ends.
+    Remix = 3,
+}
+
+host_choice!(IconLibrary => ICON_LIBRARY {
+    Lucide = 0: "Lucide: lines with round ends",
+    Tabler = 1: "Tabler Icons: lines, a little more angular",
+    Phosphor = 2: "Phosphor, in its regular weight",
+    Remix = 3: "Remix Icon, in its line style: square ends",
+});
+
+/// Each icon's file, of one name in every set's directory.
+macro_rules! markups {
+    ($( $name:ident => $file:literal, )*) => {
+        #[cfg(test)]
+        const ALL: &[IconName] = &[$( IconName::$name, )*];
+
+        impl IconName {
+            /// The SVG, lucide's.
+            pub fn markup(self) -> &'static str {
+                self.markup_in(IconLibrary::Lucide)
+            }
+
+            /// The SVG in `library`.
+            pub fn markup_in(self, library: IconLibrary) -> &'static str {
+                match library {
+                    IconLibrary::Lucide => match self {
+                        $( IconName::$name => include_str!(concat!("icons/", $file, ".svg")), )*
+                    },
+                    IconLibrary::Tabler => match self {
+                        $( IconName::$name => include_str!(concat!("icons/tabler/", $file, ".svg")), )*
+                    },
+                    IconLibrary::Phosphor => match self {
+                        $( IconName::$name => include_str!(concat!("icons/phosphor/", $file, ".svg")), )*
+                    },
+                    IconLibrary::Remix => match self {
+                        $( IconName::$name => include_str!(concat!("icons/remix/", $file, ".svg")), )*
+                    },
+                }
+            }
         }
-    }
+    };
+}
+
+markups! {
+    LoaderCircle => "loader-circle",
+    Plus => "plus",
+    ArrowRight => "arrow-right",
+    Trash2 => "trash-2",
+    ChevronDown => "chevron-down",
+    Check => "check",
+    Minus => "minus",
+    X => "x",
+    CircleCheck => "circle-check",
+    Info => "info",
+    TriangleAlert => "triangle-alert",
+    OctagonX => "octagon-x",
+    ChevronRight => "chevron-right",
+    ChevronLeft => "chevron-left",
+    ChevronUp => "chevron-up",
+    ChevronsUpDown => "chevrons-up-down",
+    Ellipsis => "ellipsis",
+    Settings => "settings",
+    LogOut => "log-out",
+    LayoutDashboard => "layout-dashboard",
+    Activity => "activity",
+    Calendar => "calendar",
+    Eye => "eye",
+    EyeOff => "eye-off",
+    Search => "search",
+    Copy => "copy",
+    Archive => "archive",
+    Download => "download",
+    Tag => "tag",
+    User => "user",
+    Folder => "folder",
+    File => "file",
+    Upload => "upload",
 }
 
 /// The icon size token of `size` (`icon-size-xs` to `-lg`).
@@ -171,7 +227,9 @@ pub fn icon_size_token(size: Size) -> Token<kind::Length> {
     size.pick(ICON_SIZE_XS, ICON_SIZE_SM, ICON_SIZE_MD, ICON_SIZE_LG)
 }
 
-/// The width of the lines in every file of `icons/`, as lucide draws them.
+/// The width of the lines in every file of the sets drawn with lines
+/// (lucide's, Tabler's). The others are drawn as shapes, whose lines are as
+/// wide as they are.
 const DRAWN_STROKE_WIDTH: f32 = 2.0;
 
 /// The width of icons' lines, in units of their 24-unit box
@@ -186,9 +244,10 @@ pub(crate) fn icon_stroke_width(t: Theme) -> f32 {
     }
 }
 
-/// The SVG of `name` with its lines `width` wide.
-fn markup_with_stroke(name: IconName, width: f32) -> ImageSrc {
-    let markup = name.markup();
+/// The SVG of `name` in `library`, with its lines `width` wide where it is
+/// drawn with lines.
+fn markup_with_stroke(name: IconName, library: IconLibrary, width: f32) -> ImageSrc {
+    let markup = name.markup_in(library);
     if width == DRAWN_STROKE_WIDTH {
         return ImageSrc::svg_markup(markup);
     }
@@ -298,9 +357,37 @@ pub(crate) fn icon_view(
     name: impl Fn() -> IconName + 'static,
     side: impl Fn() -> Points + Copy + 'static,
 ) -> Svg {
-    svg(move || markup_with_stroke(name(), icon_stroke_width(t)))
+    svg(move || markup_with_stroke(name(), IconLibrary::of(t), icon_stroke_width(t)))
         .w(side)
         .h(side)
         .flex_shrink_0()
         .accessibility_elements_hidden(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each is colored as the text around it, and a line set's says its
+    /// width once, as [`markup_with_stroke`] replaces it.
+    #[test]
+    fn every_icon_of_every_set_can_be_colored_and_a_line_one_weighted() {
+        for name in ALL {
+            for library in [
+                IconLibrary::Lucide,
+                IconLibrary::Tabler,
+                IconLibrary::Phosphor,
+                IconLibrary::Remix,
+            ] {
+                let svg = name.markup_in(library);
+                assert!(svg.contains("currentColor"), "{name:?} {library:?}");
+                let lines = matches!(library, IconLibrary::Lucide | IconLibrary::Tabler);
+                assert_eq!(
+                    svg.matches("stroke-width=\"2\"").count(),
+                    usize::from(lines),
+                    "{name:?} {library:?}"
+                );
+            }
+        }
+    }
 }
