@@ -1,7 +1,8 @@
 // The phone preview's switch by a page's title, and what it leaves on the
-// page. The phone's own screen is a frame that loads the app again: in a
-// test that second page takes the test's session over, so nothing is
-// checked once it runs, and the test that brings the phone out is the last.
+// page. The phone's own screen is a frame that loads the app again, and in a
+// test that second page would take the test's session over: the test that
+// brings the phone out opens the app with the phone's screen left empty
+// (`phoneLoads`, `../preview.ts`).
 
 import { describe, expect, open, test } from "nsh/test";
 import { HEIGHT, openPage, TIMEOUT } from "./gallery";
@@ -22,7 +23,7 @@ describe("Phone preview", () => {
   }, TIMEOUT);
 
   test("the switch takes a page's sections off the page and leaves its head", async () => {
-    const app = await openPage("Button");
+    const app = await openPage("Button", { host: { params: { phoneLoads: false } } });
     expect(app.count("text:Sizes")).toBe(1);
     await app.press(PHONE);
     expect(app.count("text:Sizes")).toBe(0);
